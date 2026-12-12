@@ -20,6 +20,7 @@
 <link href="/backEnd/assets/css/theme-light.css" rel="stylesheet" type="text/css" />
 <link href="/backEnd/assets/css/dashboard-modern.css" rel="stylesheet" type="text/css" />
 <link href="/backEnd/assets/css/sidebar-modern.css" rel="stylesheet" type="text/css" />
+<link href="/css/admin.css?v=20261213-final" rel="stylesheet" type="text/css" />
 
 <style>
     /* Exact One Commerce Layout Engine */
@@ -715,6 +716,12 @@
         document.documentElement.setAttribute('data-theme', theme);
         document.body.setAttribute('data-theme', theme);
         localStorage.setItem('onecommerce-theme', theme);
+
+        if (theme === 'dark') {
+            normalizeDarkAdminSurfaces();
+        } else {
+            restoreLightAdminSurfaces();
+        }
         
         const darkLogo = document.querySelector('.logo-for-dark');
         const lightLogo = document.querySelector('.logo-for-light');
@@ -733,9 +740,116 @@
         applyTheme(newTheme);
     }
 
+    function normalizeDarkAdminSurfaces() {
+        if (!document.body) return;
+        const whiteSurfaces = new Set([
+            'rgb(255, 255, 255)',
+            'rgb(254, 254, 254)',
+            'rgb(248, 250, 252)',
+            'rgb(241, 245, 249)',
+            'rgb(249, 250, 251)',
+            'rgb(250, 250, 250)',
+            'rgb(243, 247, 249)',
+            'rgb(226, 232, 240)'
+        ]);
+        const darkText = new Set([
+            'rgb(15, 23, 42)',
+            'rgb(51, 65, 85)',
+            'rgb(71, 85, 105)',
+            'rgb(100, 116, 139)',
+            'rgb(30, 41, 59)',
+            'rgb(45, 55, 72)'
+        ]);
+
+        document.querySelectorAll('div, section, article, aside, main, form, table, thead, tbody, tr, th, td, label, fieldset').forEach(function(element) {
+            const style = window.getComputedStyle(element);
+            if (whiteSurfaces.has(style.backgroundColor)) {
+                if (!element.dataset.darkOriginalBackground) {
+                    element.dataset.darkOriginalBackground = element.style.backgroundColor || '__computed__';
+                }
+                element.style.setProperty('background-color', '#1e293b', 'important');
+                element.style.setProperty('background', '#1e293b', 'important');
+            }
+            if (['TH', 'TD', 'TABLE', 'THEAD', 'TBODY', 'TR'].includes(element.tagName)) {
+                element.style.setProperty('border-color', 'rgba(255,255,255,.08)', 'important');
+            }
+            if (darkText.has(style.color) && !element.matches('input, textarea, select, button, a, i, svg, path')) {
+                if (!element.dataset.darkOriginalColor) {
+                    element.dataset.darkOriginalColor = element.style.color || '__computed__';
+                }
+                element.style.setProperty('color', '#f8fafc', 'important');
+            }
+        });
+
+        document.querySelectorAll('table, .table, .table-responsive, .admin-table, .products-data-table, .orders-data-table, .dataTable').forEach(function(element) {
+            if (!element.dataset.darkOriginalTable) element.dataset.darkOriginalTable = '1';
+            element.style.setProperty('background-color', '#1e293b', 'important');
+            element.style.setProperty('color', '#f8fafc', 'important');
+            element.style.setProperty('--bs-table-bg', '#1e293b', 'important');
+            element.style.setProperty('--ct-table-bg', 'transparent', 'important');
+            element.style.setProperty('--ct-table-color', '#f8fafc', 'important');
+        });
+
+        document.querySelectorAll('input, textarea, select, .form-control, .form-select, .form-control-custom').forEach(function(element) {
+            if (!element.dataset.darkOriginalControl) element.dataset.darkOriginalControl = '1';
+            element.style.setProperty('background-color', '#0f172a', 'important');
+            element.style.setProperty('color', '#f8fafc', 'important');
+            element.style.setProperty('border-color', 'rgba(255,255,255,.12)', 'important');
+        });
+    }
+
+    function restoreLightAdminSurfaces() {
+        document.querySelectorAll('[data-dark-original-table]').forEach(function(element) {
+            element.style.removeProperty('background-color');
+            element.style.removeProperty('color');
+            element.style.removeProperty('--bs-table-bg');
+            element.style.removeProperty('--ct-table-bg');
+            element.style.removeProperty('--ct-table-color');
+            delete element.dataset.darkOriginalTable;
+        });
+        document.querySelectorAll('[data-dark-original-control]').forEach(function(element) {
+            element.style.removeProperty('background-color');
+            element.style.removeProperty('color');
+            element.style.removeProperty('border-color');
+            delete element.dataset.darkOriginalControl;
+        });
+        document.querySelectorAll('[data-dark-original-background]').forEach(function(element) {
+            if (element.dataset.darkOriginalBackground === '__computed__') {
+                element.style.removeProperty('background');
+                element.style.removeProperty('background-color');
+            } else {
+                element.style.backgroundColor = element.dataset.darkOriginalBackground;
+            }
+            delete element.dataset.darkOriginalBackground;
+        });
+        document.querySelectorAll('[data-dark-original-color]').forEach(function(element) {
+            if (element.dataset.darkOriginalColor === '__computed__') {
+                element.style.removeProperty('color');
+            } else {
+                element.style.color = element.dataset.darkOriginalColor;
+            }
+            delete element.dataset.darkOriginalColor;
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const savedTheme = localStorage.getItem('onecommerce-theme') || 'dark';
         applyTheme(savedTheme);
+
+        if (savedTheme === 'dark') {
+            normalizeDarkAdminSurfaces();
+            const themeObserver = new MutationObserver(function() {
+                if (document.documentElement.getAttribute('data-theme') === 'dark') {
+                    normalizeDarkAdminSurfaces();
+                }
+            });
+            themeObserver.observe(document.documentElement, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['class']
+            });
+        }
 
         // Ensure sidebar-enable is cleared on load
         document.body.classList.remove('sidebar-enable');

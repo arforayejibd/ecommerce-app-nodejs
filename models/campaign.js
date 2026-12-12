@@ -40,6 +40,68 @@ const Campaign = sequelize.define("campaign", {
     allowNull: false,
     defaultValue: 24
   },
+  heroTitle: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  heroSubtitle: {
+    type: Sequelize.TEXT,
+    allowNull: true
+  },
+  description: {
+    type: Sequelize.TEXT,
+    allowNull: true
+  },
+  mainImage: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  galleryImages: {
+    type: Sequelize.TEXT,
+    allowNull: true
+  },
+  badgeText: {
+    type: Sequelize.STRING,
+    allowNull: true,
+    defaultValue: ""
+  },
+  buttonText: {
+    type: Sequelize.STRING,
+    allowNull: true,
+    defaultValue: "অর্ডার করুন"
+  },
+  features: {
+    type: Sequelize.TEXT,
+    allowNull: true
+  },
+  benefits: {
+    type: Sequelize.TEXT,
+    allowNull: true
+  },
+  deliveryText: {
+    type: Sequelize.TEXT,
+    allowNull: true
+  },
+  insideDhakaCharge: {
+    type: Sequelize.DOUBLE,
+    allowNull: false,
+    defaultValue: 60
+  },
+  outsideDhakaCharge: {
+    type: Sequelize.DOUBLE,
+    allowNull: false,
+    defaultValue: 120
+  },
+  themeColor: {
+    type: Sequelize.STRING,
+    allowNull: false,
+    defaultValue: "#e11d48"
+  },
+  footerText: {
+    type: Sequelize.STRING,
+    allowNull: true,
+    defaultValue: ""
+  },
   status: {
     type: Sequelize.BOOLEAN,
     allowNull: false,

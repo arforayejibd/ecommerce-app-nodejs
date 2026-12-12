@@ -59,17 +59,7 @@
                             <td><span class="badge-tag" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><%= campaign.timerHours %> hours</span></td>
                             <td><span class="badge-tag" style="background: <%= campaign.status ? 'rgba(16, 185, 129, 0.15); color: #10b981' : 'rgba(107, 114, 128, 0.15); color: #6b7280' %>;"><%= campaign.status ? 'Active Live' : 'Inactive' %></span></td>
                             <td>
-                                <button type="button" class="btn-edit"
-                                    data-id="<%= campaign.id %>"
-                                    data-title="<%= campaign.title %>"
-                                    data-slug="<%= campaign.slug %>"
-                                    data-product-id="<%= campaign.productId || '' %>"
-                                    data-product-title="<%= campaign.productTitle || '' %>"
-                                    data-offer-price="<%= campaign.offerPrice %>"
-                                    data-old-price="<%= campaign.oldPrice || '' %>"
-                                    data-timer-hours="<%= campaign.timerHours %>"
-                                    data-status="<%= campaign.status %>"
-                                    onclick="openEditCampaign(this)">Edit</button>
+                                <a href="/admin/campaign/edit/<%= campaign.id %>" class="btn-edit" style="text-decoration:none;">Edit</a>
                                 <form method="POST" action="/admin/campaign/status" style="display:inline;">
                                     <input type="hidden" name="id" value="<%= campaign.id %>">
                                     <button type="submit" class="btn-edit"><%= campaign.status ? 'Disable' : 'Enable' %></button>

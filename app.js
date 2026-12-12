@@ -295,6 +295,20 @@ sequelize
     sequelize.query("ALTER TABLE orders ADD COLUMN adminNote TEXT NULL;").catch(e => {});
     sequelize.query("ALTER TABLE orders ADD COLUMN assignee VARCHAR(255) DEFAULT 'Super Admin';").catch(e => {});
     sequelize.query("ALTER TABLE orders ADD COLUMN shippingCharge DOUBLE DEFAULT 60;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN heroTitle VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN heroSubtitle TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN description TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN mainImage VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN galleryImages TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN badgeText VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN buttonText VARCHAR(255) DEFAULT 'অর্ডার করুন';").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN features TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN benefits TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN deliveryText TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN insideDhakaCharge DOUBLE DEFAULT 60;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN outsideDhakaCharge DOUBLE DEFAULT 120;").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN themeColor VARCHAR(20) DEFAULT '#e11d48';").catch(e => {});
+    sequelize.query("ALTER TABLE campaigns ADD COLUMN footerText VARCHAR(255) NULL;").catch(e => {});
     // Seed default categories if empty
     return Category.count().then(count => {
       if (count === 0) {

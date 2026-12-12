@@ -85,6 +85,7 @@ router.post("/banner/status", isAdmin, adminController.postToggleBannerStatus);
 router.post("/banner/delete", isAdmin, adminController.postDeleteBanner);
 
 router.get("/campaign/create", isAdmin, adminController.getCreateCampaign);
+router.get("/campaign/edit/:campaignId", isAdmin, adminController.getEditCampaign);
 router.get("/campaign/manage", isAdmin, adminController.getManageCampaigns);
 router.post("/campaign/create", isAdmin, adminController.postCreateCampaign);
 router.post("/campaign/edit", isAdmin, adminController.postEditCampaign);
@@ -123,6 +124,13 @@ router.post("/tag-manager/update", isAdmin, adminController.postTagManagerUpdate
 
 router.get("/pixels/manage", isAdmin, adminController.getPixelManager);
 router.post("/pixels/update", isAdmin, adminController.postPixelManagerUpdate);
+
+// Protected Reports & Analytics
+router.get("/stock-report", isAdmin, adminController.getStockReport);
+router.get("/customer/ip-block", isAdmin, adminController.getIpBlockList);
+router.get("/order-report", isAdmin, adminController.getOrderReport);
+router.get("/visitor-tracking", isAdmin, adminController.getVisitorTracking);
+router.get("/dropoff-analytics", isAdmin, adminController.getDropoffAnalytics);
 
 // Protected Media Library
 router.get("/media-library", isAdmin, adminController.getMediaLibrary);

@@ -31,4 +31,6 @@ router.get("/orders-success", shopController.getOrders);
 
 router.get("/order-track", shopController.getOrderTrack);
 
+router.get("/campaign/:slug", shopController.getCampaign);
+
 module.exports = router;

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Campaign - <%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.name) ? siteSettings.name : 'One Commerce' %> Admin Backend</title>
+    <title><%= typeof campaign !== 'undefined' ? 'Edit Campaign' : 'Create Campaign' %> - <%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.name) ? siteSettings.name : 'One Commerce' %> Admin Backend</title>
     <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body class="admin-body">
@@ -13,58 +13,119 @@
         <div class="admin-content-box" style="max-width:900px;">
             <div class="box-header">
                 <div>
-                    <h2>➕ Create Campaign</h2>
-                    <p style="color:var(--text-subtle); margin-top:.2rem;">Create a promotional landing page campaign</p>
+                    <h2><%= typeof campaign !== 'undefined' ? '✏️ Edit Campaign' : '➕ Create Campaign' %></h2>
+                    <p style="color:var(--text-subtle); margin-top:.2rem;"><%= typeof campaign !== 'undefined' ? 'Update this promotional landing page campaign' : 'Create a promotional landing page campaign' %></p>
                 </div>
                 <a href="/admin/campaign/manage" class="btn-edit">All Campaigns</a>
             </div>
 
-            <form method="POST" action="/admin/campaign/create" style="padding:1.25rem;">
+            <form method="POST" action="<%= typeof campaign !== 'undefined' ? '/admin/campaign/edit' : '/admin/campaign/create' %>" style="padding:1.25rem;">
+                <% if (typeof campaign !== 'undefined') { %><input type="hidden" name="id" value="<%= campaign.id %>"><% } %>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
                     <div>
                         <label>Campaign Title</label>
-                        <input class="form-control" name="title" required placeholder="Summer Mega Sale">
+                        <input class="form-control" name="title" required value="<%= typeof campaign !== 'undefined' ? campaign.title : '' %>" placeholder="Summer Mega Sale">
                     </div>
                     <div>
                         <label>URL Slug</label>
-                        <input class="form-control" name="slug" placeholder="summer-mega-sale">
+                        <input class="form-control" name="slug" value="<%= typeof campaign !== 'undefined' ? campaign.slug : '' %>" placeholder="summer-mega-sale">
                     </div>
                     <div>
                         <label>Linked Product</label>
                         <select class="form-control" name="productId" id="campaignProductId">
                             <option value="">Custom / No linked product</option>
                             <% if (typeof products !== 'undefined' && products) { products.forEach(function(product) { %>
-                            <option value="<%= product.id %>" data-title="<%= product.title %>" data-price="<%= product.price %>" data-old-price="<%= product.oldPrice || '' %>"><%= product.title %></option>
+                            <option value="<%= product.id %>" <%= typeof campaign !== 'undefined' && campaign.productId == product.id ? 'selected' : '' %> data-title="<%= product.title %>" data-price="<%= product.price %>" data-old-price="<%= product.oldPrice || '' %>" data-image="<%= product.imageUrl %>" data-description="<%= product.description %>"><%= product.title %></option>
                             <% }) } %>
                         </select>
                     </div>
                     <div>
                         <label>Product Offer Text</label>
-                        <input class="form-control" name="productTitle" id="campaignProductTitle" placeholder="Special product offer">
+                        <input class="form-control" name="productTitle" id="campaignProductTitle" value="<%= typeof campaign !== 'undefined' ? (campaign.productTitle || '') : '' %>" placeholder="Special product offer">
                     </div>
                     <div>
                         <label>Offer Price (৳)</label>
-                        <input class="form-control" type="number" step="0.01" name="offerPrice" id="campaignOfferPrice" required>
+                        <input class="form-control" type="number" step="0.01" name="offerPrice" id="campaignOfferPrice" value="<%= typeof campaign !== 'undefined' ? campaign.offerPrice : '' %>" required>
                     </div>
                     <div>
                         <label>Old Price (৳)</label>
-                        <input class="form-control" type="number" step="0.01" name="oldPrice" id="campaignOldPrice">
+                        <input class="form-control" type="number" step="0.01" name="oldPrice" id="campaignOldPrice" value="<%= typeof campaign !== 'undefined' ? (campaign.oldPrice || '') : '' %>">
                     </div>
                     <div>
                         <label>Timer Hours</label>
-                        <input class="form-control" type="number" min="1" name="timerHours" value="24" required>
+                        <input class="form-control" type="number" min="1" name="timerHours" value="<%= typeof campaign !== 'undefined' ? campaign.timerHours : 24 %>" required>
                     </div>
                     <div>
                         <label>Status</label>
                         <select class="form-control" name="status">
-                            <option value="true">Active Live</option>
-                            <option value="false">Inactive</option>
+                            <option value="true" <%= typeof campaign !== 'undefined' && campaign.status ? 'selected' : (typeof campaign === 'undefined' ? 'selected' : '') %>>Active Live</option>
+                            <option value="false" <%= typeof campaign !== 'undefined' && !campaign.status ? 'selected' : '' %>>Inactive</option>
                         </select>
+                    </div>
+                </div>
+                <hr>
+                <h3>Landing Page Content</h3>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div style="grid-column:1 / -1;">
+                        <label>Hero Title</label>
+                        <input class="form-control" name="heroTitle" value="<%= typeof campaign !== 'undefined' ? (campaign.heroTitle || campaign.title) : '' %>" placeholder="বিশেষ অফার এখনই কিনুন">
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <label>Hero Subtitle</label>
+                        <textarea class="form-control" name="heroSubtitle" rows="2"><%= typeof campaign !== 'undefined' ? (campaign.heroSubtitle || '') : '' %></textarea>
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <label>Product Description</label>
+                        <textarea class="form-control" name="description" id="campaignDescription" rows="5"><%= typeof campaign !== 'undefined' ? (campaign.description || '') : '' %></textarea>
+                    </div>
+                    <div>
+                        <label>Main Image URL</label>
+                        <input class="form-control" name="mainImage" id="campaignMainImage" value="<%= typeof campaign !== 'undefined' ? (campaign.mainImage || '') : '' %>" placeholder="https://.../product.jpg">
+                    </div>
+                    <div>
+                        <label>Gallery Image URLs (comma separated)</label>
+                        <input class="form-control" name="galleryImages" value="<%= typeof campaign !== 'undefined' ? (campaign.galleryImages || '') : '' %>" placeholder="image1.jpg, image2.jpg">
+                    </div>
+                    <div>
+                        <label>Badge Text</label>
+                        <input class="form-control" name="badgeText" value="<%= typeof campaign !== 'undefined' ? (campaign.badgeText || '') : '' %>" placeholder="Limited Offer">
+                    </div>
+                    <div>
+                        <label>Button Text</label>
+                        <input class="form-control" name="buttonText" value="<%= typeof campaign !== 'undefined' ? (campaign.buttonText || 'অর্ডার করুন') : 'অর্ডার করুন' %>">
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <label>Features (one line per feature)</label>
+                        <textarea class="form-control" name="features" rows="4" placeholder="Cash on delivery&#10;Fast delivery&#10;7-day replacement"><%= typeof campaign !== 'undefined' ? (campaign.features || '') : '' %></textarea>
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <label>Benefits / Why Buy (one line per benefit)</label>
+                        <textarea class="form-control" name="benefits" rows="4"><%= typeof campaign !== 'undefined' ? (campaign.benefits || '') : '' %></textarea>
+                    </div>
+                    <div style="grid-column:1 / -1;">
+                        <label>Delivery Information</label>
+                        <textarea class="form-control" name="deliveryText" rows="2"><%= typeof campaign !== 'undefined' ? (campaign.deliveryText || '') : '' %></textarea>
+                    </div>
+                    <div>
+                        <label>Inside Dhaka Delivery Charge</label>
+                        <input class="form-control" type="number" name="insideDhakaCharge" value="<%= typeof campaign !== 'undefined' ? campaign.insideDhakaCharge : 60 %>">
+                    </div>
+                    <div>
+                        <label>Outside Dhaka Delivery Charge</label>
+                        <input class="form-control" type="number" name="outsideDhakaCharge" value="<%= typeof campaign !== 'undefined' ? campaign.outsideDhakaCharge : 120 %>">
+                    </div>
+                    <div>
+                        <label>Theme Color</label>
+                        <input class="form-control" type="color" name="themeColor" value="<%= typeof campaign !== 'undefined' ? campaign.themeColor : '#e11d48' %>">
+                    </div>
+                    <div>
+                        <label>Footer Text</label>
+                        <input class="form-control" name="footerText" value="<%= typeof campaign !== 'undefined' ? (campaign.footerText || '') : '' %>">
                     </div>
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:.75rem; margin-top:1.25rem;">
                     <a href="/admin/campaign/manage" class="btn-edit">Cancel</a>
-                    <button type="submit" class="btn-edit" style="background:#10b981;color:white;">Create Campaign</button>
+                    <button type="submit" class="btn-edit" style="background:#10b981;color:white;"><%= typeof campaign !== 'undefined' ? 'Save Changes' : 'Create Campaign' %></button>
                 </div>
             </form>
         </div>
@@ -77,6 +138,8 @@
         document.getElementById('campaignProductTitle').value = selected.dataset.title || '';
         document.getElementById('campaignOfferPrice').value = selected.dataset.price || '';
         document.getElementById('campaignOldPrice').value = selected.dataset.oldPrice || '';
+        document.getElementById('campaignMainImage').value = selected.dataset.image || '';
+        document.getElementById('campaignDescription').value = selected.dataset.description || '';
     });
     </script>
 </body>

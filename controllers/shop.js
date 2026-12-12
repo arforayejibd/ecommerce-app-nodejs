@@ -4,6 +4,7 @@ const Order = require("../models/order");
 const OrderItem = require("../models/order-item");
 const CartItem = require("../models/cart-item");
 const Setting = require("../models/setting");
+const Campaign = require("../models/campaign");
 const sequelize = require("../util/database");
 const crypto = require("crypto");
 const { Op } = require("sequelize");
@@ -235,6 +236,65 @@ exports.getProduct = async (req, res, next) => {
   } catch (error) {
     console.log(ERROR_PREFIX + "getProduct: ", error);
     res.redirect("/products");
+  }
+};
+
+exports.getCampaign = async (req, res, next) => {
+  try {
+    const campaign = await Campaign.findOne({
+      where: { slug: req.params.slug, status: true }
+    });
+    if (!campaign) {
+      return res.status(404).render("404", {
+        pageTitle: "Campaign Not Found",
+        path: "/campaign"
+      });
+    }
+
+    const campaignObj = campaign.get({ plain: true });
+    let product = null;
+    if (campaignObj.productId) {
+      product = await safeFindProductById(campaignObj.productId);
+    }
+    const productObj = product ? (product.get ? product.get({ plain: true }) : product) : null;
+
+    let galleryImages = [];
+    if (campaignObj.galleryImages) {
+      galleryImages = String(campaignObj.galleryImages)
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean);
+    }
+    if (campaignObj.mainImage) {
+      galleryImages = [campaignObj.mainImage, ...galleryImages.filter(item => item !== campaignObj.mainImage)];
+    } else if (productObj && productObj.imageUrl) {
+      galleryImages = [productObj.imageUrl, ...galleryImages];
+    }
+
+    const features = String(campaignObj.features || '')
+      .split(/\r?\n/)
+      .map(item => item.trim())
+      .filter(Boolean);
+    const benefits = String(campaignObj.benefits || '')
+      .split(/\r?\n/)
+      .map(item => item.trim())
+      .filter(Boolean);
+
+    res.render("shop/campaign", {
+      campaign: campaignObj,
+      product: productObj,
+      galleryImages,
+      features,
+      benefits,
+      pageTitle: campaignObj.title,
+      path: `/campaign/${campaignObj.slug}`
+    });
+  } catch (error) {
+    console.log("Error loading campaign:", error);
+    res.status(500).render("404", {
+      pageTitle: "Campaign Error",
+      path: "/campaign"
+    });
   }
 };
 
@@ -620,7 +680,7 @@ exports.getOrders = async (req, res, next) => {
 };
 
 exports.postOrder = async (req, res, next) => {
-  const { name, phone, address, area, payment_method, productId, quantity } = req.body;
+  const { name, phone, address, area, payment_method, productId, quantity, campaignId } = req.body;
   const normalizedPhone = normalizePhone(phone);
 
   if (quantity !== undefined && quantity !== null && quantity !== '') {
@@ -721,6 +781,15 @@ exports.postOrder = async (req, res, next) => {
         }
         dbProd.stock = Math.max(0, dbProd.stock - qty);
         await dbProd.save({ transaction: t });
+      }
+    }
+
+    if (campaignId) {
+      const campaign = await Campaign.findByPk(campaignId).catch(() => null);
+      if (campaign && campaign.status) {
+        products.forEach(product => {
+          product.price = campaign.offerPrice || product.price;
+        });
       }
     }
 

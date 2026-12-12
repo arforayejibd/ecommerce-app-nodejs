@@ -1559,6 +1559,27 @@ exports.getManageCampaigns = (req, res, next) => {
   });
 };
 
+exports.getEditCampaign = async (req, res, next) => {
+  try {
+    const [campaign, products] = await Promise.all([
+      Campaign.findByPk(req.params.campaignId),
+      Product.findAll({ order: [['id', 'DESC']] })
+    ]);
+    if (!campaign) {
+      return res.redirect("/admin/campaign/manage?error=not-found");
+    }
+    res.render("admin/campaign-create", {
+      pageTitle: "Edit Campaign",
+      path: "/admin/campaign/create",
+      campaign: campaign.get ? campaign.get({ plain: true }) : campaign,
+      products: products || []
+    });
+  } catch (err) {
+    console.log("Error loading campaign for edit:", err);
+    res.redirect("/admin/campaign/manage?error=edit");
+  }
+};
+
 function createCampaignSlug(title) {
   return String(title || '')
     .toLowerCase()
@@ -1590,6 +1611,20 @@ exports.postCreateCampaign = async (req, res, next) => {
       offerPrice: Number(req.body.offerPrice) || 0,
       oldPrice: Number(req.body.oldPrice) || (product ? product.oldPrice : 0),
       timerHours: Math.max(1, Number(req.body.timerHours) || 24),
+      heroTitle: req.body.heroTitle || title,
+      heroSubtitle: req.body.heroSubtitle || '',
+      description: req.body.description || (product ? product.description : ''),
+      mainImage: req.body.mainImage || (product ? product.imageUrl : ''),
+      galleryImages: req.body.galleryImages || '',
+      badgeText: req.body.badgeText || '',
+      buttonText: req.body.buttonText || 'অর্ডার করুন',
+      features: req.body.features || '',
+      benefits: req.body.benefits || '',
+      deliveryText: req.body.deliveryText || '',
+      insideDhakaCharge: Number(req.body.insideDhakaCharge) || 60,
+      outsideDhakaCharge: Number(req.body.outsideDhakaCharge) || 120,
+      themeColor: req.body.themeColor || '#e11d48',
+      footerText: req.body.footerText || '',
       status: req.body.status !== 'false'
     });
     res.redirect("/admin/campaign/manage?success=created");
@@ -1625,6 +1660,20 @@ exports.postEditCampaign = async (req, res, next) => {
     campaign.offerPrice = Number(req.body.offerPrice) || 0;
     campaign.oldPrice = Number(req.body.oldPrice) || (product ? product.oldPrice : 0);
     campaign.timerHours = Math.max(1, Number(req.body.timerHours) || 24);
+    campaign.heroTitle = req.body.heroTitle || title;
+    campaign.heroSubtitle = req.body.heroSubtitle || '';
+    campaign.description = req.body.description || (product ? product.description : '');
+    campaign.mainImage = req.body.mainImage || (product ? product.imageUrl : '');
+    campaign.galleryImages = req.body.galleryImages || '';
+    campaign.badgeText = req.body.badgeText || '';
+    campaign.buttonText = req.body.buttonText || 'অর্ডার করুন';
+    campaign.features = req.body.features || '';
+    campaign.benefits = req.body.benefits || '';
+    campaign.deliveryText = req.body.deliveryText || '';
+    campaign.insideDhakaCharge = Number(req.body.insideDhakaCharge) || 60;
+    campaign.outsideDhakaCharge = Number(req.body.outsideDhakaCharge) || 120;
+    campaign.themeColor = req.body.themeColor || '#e11d48';
+    campaign.footerText = req.body.footerText || '';
     campaign.status = req.body.status !== 'false';
     await campaign.save();
     res.redirect("/admin/campaign/manage?success=updated");

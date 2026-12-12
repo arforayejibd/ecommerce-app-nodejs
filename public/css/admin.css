@@ -489,3 +489,447 @@ body.admin-body {
   font-size: 0.85rem;
   cursor: pointer;
 }
+
+/* ============================================================
+   DARK MODE GLOBAL COMPATIBILITY OVERRIDES
+   ============================================================ */
+[data-theme="dark"] body.admin-body,
+[data-theme="dark"] .admin-wrapper,
+[data-theme="dark"] .admin-content,
+[data-theme="dark"] .content-page,
+[data-theme="dark"] .main-content,
+[data-theme="dark"] .page-content {
+  background: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .card,
+[data-theme="dark"] .card-body,
+[data-theme="dark"] .card-header,
+[data-theme="dark"] .admin-content-box,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .modal-content,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .hero-banner-card,
+[data-theme="dark"] .api-card,
+[data-theme="dark"] .api-card-header,
+[data-theme="dark"] .section-card,
+[data-theme="dark"] .page-header-card,
+[data-theme="dark"] .dash-card,
+[data-theme="dark"] .dash-table-wrapper,
+[data-theme="dark"] .table-responsive {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .table,
+[data-theme="dark"] .table > :not(caption) > * > *,
+[data-theme="dark"] .admin-table,
+[data-theme="dark"] .admin-table th,
+[data-theme="dark"] .admin-table td,
+[data-theme="dark"] .dash-table,
+[data-theme="dark"] .dash-table th,
+[data-theme="dark"] .dash-table td {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="dark"] .table-light,
+[data-theme="dark"] .table thead,
+[data-theme="dark"] .table thead th,
+[data-theme="dark"] .table-light th,
+[data-theme="dark"] .table-light td,
+[data-theme="dark"] .admin-table th,
+[data-theme="dark"] .dash-table th {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .table tbody tr:hover,
+[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd),
+[data-theme="dark"] .admin-table tr:hover td,
+[data-theme="dark"] .dash-table tbody tr:hover {
+  background-color: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .bg-white,
+[data-theme="dark"] .bg-light,
+[data-theme="dark"] .bg-body,
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-footer,
+[data-theme="dark"] .dropdown-header,
+[data-theme="dark"] .list-group,
+[data-theme="dark"] .list-group-item {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] select,
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .form-control-custom,
+[data-theme="dark"] .input-group-text {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder,
+[data-theme="dark"] .form-control::placeholder {
+  color: var(--text-muted) !important;
+  opacity: 1;
+}
+
+[data-theme="dark"] label,
+[data-theme="dark"] .form-label,
+[data-theme="dark"] .modal-title,
+[data-theme="dark"] .box-header h2,
+[data-theme="dark"] .box-header h3,
+[data-theme="dark"] .card-title,
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-dark,
+[data-theme="dark"] .text-heading,
+[data-theme="dark"] strong,
+[data-theme="dark"] th,
+[data-theme="dark"] td {
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-slate-600,
+[data-theme="dark"] .text-subtle,
+[data-theme="dark"] .text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+/* ============================================================
+   FORCE DARK SURFACE OVERRIDES (INCLUDING BOOTSTRAP VARIABLES)
+   ============================================================ */
+html[data-theme="dark"] body.admin-body,
+html[data-theme="dark"] .admin-wrapper,
+html[data-theme="dark"] .content-page,
+html[data-theme="dark"] .page-content,
+html[data-theme="dark"] .main-content {
+  --ct-table-bg: var(--bg-tertiary) !important;
+  --ct-table-color: var(--text-primary) !important;
+  --ct-table-striped-bg: rgba(255, 255, 255, 0.025) !important;
+  --ct-table-hover-bg: var(--bg-hover) !important;
+  --ct-table-border-color: var(--border-color) !important;
+  --ct-card-bg: var(--bg-tertiary) !important;
+  --ct-body-bg: var(--bg-primary) !important;
+  background: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .table,
+html[data-theme="dark"] .table-responsive,
+html[data-theme="dark"] .table-responsive > table,
+html[data-theme="dark"] .admin-table,
+html[data-theme="dark"] .dash-table {
+  --bs-table-bg: var(--bg-tertiary) !important;
+  --bs-table-color: var(--text-primary) !important;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.025) !important;
+  --bs-table-hover-bg: var(--bg-hover) !important;
+  --bs-table-border-color: var(--border-color) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .table > thead,
+html[data-theme="dark"] .table > tbody,
+html[data-theme="dark"] .table > tfoot,
+html[data-theme="dark"] .table > tr,
+html[data-theme="dark"] .table > thead > tr,
+html[data-theme="dark"] .table > tbody > tr,
+html[data-theme="dark"] .table > tfoot > tr,
+html[data-theme="dark"] .table > :not(caption) > * > *,
+html[data-theme="dark"] .admin-table tr,
+html[data-theme="dark"] .admin-table th,
+html[data-theme="dark"] .admin-table td,
+html[data-theme="dark"] .dash-table tr,
+html[data-theme="dark"] .dash-table th,
+html[data-theme="dark"] .dash-table td {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .table > thead > tr > *,
+html[data-theme="dark"] .table-light,
+html[data-theme="dark"] .table-light > *,
+html[data-theme="dark"] .table-light th,
+html[data-theme="dark"] .table-light td,
+html[data-theme="dark"] .admin-table th,
+html[data-theme="dark"] .dash-table th {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .table > tbody > tr:hover > *,
+html[data-theme="dark"] .table-hover > tbody > tr:hover > *,
+html[data-theme="dark"] .admin-table tr:hover td,
+html[data-theme="dark"] .dash-table tbody tr:hover td {
+  background-color: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) > *,
+html[data-theme="dark"] .table-striped tbody tr:nth-of-type(odd) td {
+  background-color: rgba(255, 255, 255, 0.018) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .card-body,
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .admin-content-box,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .hero-banner-card,
+html[data-theme="dark"] .api-card,
+html[data-theme="dark"] .api-card-header,
+html[data-theme="dark"] .section-card,
+html[data-theme="dark"] .page-header-card,
+html[data-theme="dark"] .dash-card,
+html[data-theme="dark"] .dash-table-wrapper,
+html[data-theme="dark"] .metric-card {
+  background-color: var(--bg-tertiary) !important;
+  background: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .list-group,
+html[data-theme="dark"] .list-group-item {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Page-specific white surfaces */
+html[data-theme="dark"] .orders-header-card,
+html[data-theme="dark"] .toolbar-card,
+html[data-theme="dark"] .orders-table-card,
+html[data-theme="dark"] .status-tab-item,
+html[data-theme="dark"] .search-box-custom,
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .hero-banner-card,
+html[data-theme="dark"] .orders-page-container,
+html[data-theme="dark"] .admin-modal-content,
+html[data-theme="dark"] .add-prod-box,
+html[data-theme="dark"] .section-card,
+html[data-theme="dark"] .page-header-card,
+html[data-theme="dark"] .payment-card,
+html[data-theme="dark"] .gateway-card {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .orders-data-table,
+html[data-theme="dark"] .orders-data-table table,
+html[data-theme="dark"] .orders-data-table tr,
+html[data-theme="dark"] .orders-data-table th,
+html[data-theme="dark"] .orders-data-table td,
+html[data-theme="dark"] .dataTable,
+html[data-theme="dark"] .dataTable tr,
+html[data-theme="dark"] .dataTable th,
+html[data-theme="dark"] .dataTable td {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .orders-data-table th,
+html[data-theme="dark"] .dataTable th {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Inline hardcoded white surfaces used across older admin templates */
+html[data-theme="dark"] [style*="background: #ffffff"],
+html[data-theme="dark"] [style*="background:#ffffff"],
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: white"],
+html[data-theme="dark"] [style*="background:white"],
+html[data-theme="dark"] [style*="background-color: #ffffff"],
+html[data-theme="dark"] [style*="background-color:#ffffff"] {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] [style*="color: #0f172a"],
+html[data-theme="dark"] [style*="color:#0f172a"],
+html[data-theme="dark"] [style*="color: #334155"],
+html[data-theme="dark"] [style*="color:#334155"] {
+  color: var(--text-primary) !important;
+}
+
+/* Final catch-all for hardcoded page styles in every admin template */
+html[data-theme="dark"] body.admin-body,
+html[data-theme="dark"] body.admin-body * {
+  text-decoration-color: var(--border-color);
+}
+
+html[data-theme="dark"] body.admin-body [style*="background: #ffffff"],
+html[data-theme="dark"] body.admin-body [style*="background:#ffffff"],
+html[data-theme="dark"] body.admin-body [style*="background: #fff"],
+html[data-theme="dark"] body.admin-body [style*="background:#fff"],
+html[data-theme="dark"] body.admin-body [style*="background: #f8fafc"],
+html[data-theme="dark"] body.admin-body [style*="background:#f8fafc"],
+html[data-theme="dark"] body.admin-body [style*="background: #f1f5f9"],
+html[data-theme="dark"] body.admin-body [style*="background:#f1f5f9"],
+html[data-theme="dark"] body.admin-body [style*="background: white"],
+html[data-theme="dark"] body.admin-body [style*="background:white"],
+html[data-theme="dark"] body.admin-body [style*="background-color: #ffffff"],
+html[data-theme="dark"] body.admin-body [style*="background-color:#ffffff"],
+html[data-theme="dark"] body.admin-body [style*="background-color: #f8fafc"],
+html[data-theme="dark"] body.admin-body [style*="background-color:#f8fafc"] {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] body.admin-body table,
+html[data-theme="dark"] body.admin-body table thead,
+html[data-theme="dark"] body.admin-body table tbody,
+html[data-theme="dark"] body.admin-body table tr,
+html[data-theme="dark"] body.admin-body table th,
+html[data-theme="dark"] body.admin-body table td,
+html[data-theme="dark"] body.admin-body .table,
+html[data-theme="dark"] body.admin-body .table tr,
+html[data-theme="dark"] body.admin-body .table th,
+html[data-theme="dark"] body.admin-body .table td {
+  --bs-table-bg: var(--bg-tertiary) !important;
+  --bs-table-color: var(--text-primary) !important;
+  --ct-table-bg: transparent !important;
+  --ct-table-color: var(--text-primary) !important;
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] body.admin-body table thead th,
+html[data-theme="dark"] body.admin-body table .table-light,
+html[data-theme="dark"] body.admin-body table .table-light th,
+html[data-theme="dark"] body.admin-body table .table-light td,
+html[data-theme="dark"] body.admin-body .table thead th,
+html[data-theme="dark"] body.admin-body .table-light th,
+html[data-theme="dark"] body.admin-body .table-light td {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Product menu: list, create/edit, quick price, and stock pages */
+html[data-theme="dark"] body.admin-body {
+  background: var(--bg-primary) !important;
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .products-page-container,
+html[data-theme="dark"] .dashboard-page-container,
+html[data-theme="dark"] .products-header-card,
+html[data-theme="dark"] .toolbar-card,
+html[data-theme="dark"] .products-table-card,
+html[data-theme="dark"] .products-data-table,
+html[data-theme="dark"] .dash-card,
+html[data-theme="dark"] .dash-card-header,
+html[data-theme="dark"] .checkbox-card,
+html[data-theme="dark"] .search-box-custom,
+html[data-theme="dark"] .admin-modal-content,
+html[data-theme="dark"] .admin-modal-backdrop,
+html[data-theme="dark"] .gallery-input-row,
+html[data-theme="dark"] .image-preview-frame {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .status-tab-item,
+html[data-theme="dark"] .search-box-custom,
+html[data-theme="dark"] .form-control-custom,
+html[data-theme="dark"] .checkbox-card,
+html[data-theme="dark"] .dash-card input,
+html[data-theme="dark"] .dash-card textarea,
+html[data-theme="dark"] .dash-card select {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html[data-theme="dark"] .status-tab-item:hover,
+html[data-theme="dark"] .search-box-custom:focus-within,
+html[data-theme="dark"] .checkbox-card:hover,
+html[data-theme="dark"] .form-control-custom:focus {
+  background: var(--bg-hover) !important;
+  background-color: var(--bg-hover) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--accent-primary) !important;
+}
+
+html[data-theme="dark"] .products-data-table,
+html[data-theme="dark"] .products-data-table tr,
+html[data-theme="dark"] .products-data-table th,
+html[data-theme="dark"] .products-data-table td {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .products-data-table th {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .products-data-table tr:hover {
+  background: var(--bg-hover) !important;
+  background-color: var(--bg-hover) !important;
+}
+
+html[data-theme="dark"] .dash-title,
+html[data-theme="dark"] .form-label,
+html[data-theme="dark"] .search-input-field,
+html[data-theme="dark"] .products-title-box h2,
+html[data-theme="dark"] .products-title-box h3 {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .dash-subtitle,
+html[data-theme="dark"] .products-header-card p,
+html[data-theme="dark"] .products-page-container p {
+  color: var(--text-secondary) !important;
+}

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= campaign.title %></title>
+    <link rel="stylesheet" href="/frontEnd/campaign/css/campaign_redesign.css">
+    <style>
+        body { margin:0; background:#f8fafc; }
+        .campaign-shell { max-width:1180px; margin:auto; padding:24px 16px 60px; }
+        .campaign-hero { display:grid; grid-template-columns:1fr 1fr; gap:32px; align-items:center; background:white; border-radius:24px; padding:32px; box-shadow:0 15px 45px rgba(15,23,42,.08); border-top:6px solid <%= campaign.themeColor %>; }
+        .campaign-gallery img { width:100%; max-height:520px; object-fit:contain; border-radius:18px; background:#f1f5f9; }
+        .campaign-thumbs { display:flex; gap:8px; margin-top:10px; }
+        .campaign-thumbs img { width:70px;height:70px;object-fit:cover;border-radius:10px;border:2px solid #e2e8f0;cursor:pointer; }
+        .campaign-badge { display:inline-block;background:<%= campaign.themeColor %>;color:white;padding:7px 12px;border-radius:999px;font-weight:800;font-size:.85rem;margin-bottom:12px; }
+        .campaign-hero h1 { margin:0 0 12px;font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;color:#0f172a; }
+        .campaign-subtitle { color:#475569;font-size:1.05rem;line-height:1.7; }
+        .campaign-price { display:flex;align-items:center;gap:14px;margin:18px 0; }
+        .campaign-price strong { color:<%= campaign.themeColor %>;font-size:2.2rem; }
+        .campaign-price del { color:#94a3b8;font-size:1.2rem; }
+        .campaign-timer { display:flex;gap:8px;margin:18px 0; }
+        .timer-box { background:#0f172a;color:white;border-radius:10px;padding:10px 12px;min-width:62px;text-align:center; }
+        .timer-box strong { display:block;font-size:1.35rem; }
+        .timer-box span { font-size:.72rem;opacity:.75; }
+        .campaign-section { background:white;border-radius:18px;padding:26px;margin-top:20px;box-shadow:0 8px 28px rgba(15,23,42,.06); }
+        .campaign-grid { display:grid;grid-template-columns:1fr 390px;gap:20px;align-items:start; }
+        .feature-list,.benefit-list { list-style:none;padding:0;margin:0; }
+        .feature-list li,.benefit-list li { padding:10px 0;border-bottom:1px solid #eef2f7; }
+        .feature-list li::before { content:"✓";display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:<%= campaign.themeColor %>;color:white;font-weight:bold; }
+        .campaign-description { line-height:1.85;color:#334155;white-space:pre-line; }
+        .order-card { position:sticky;top:20px;border:1px solid #e2e8f0;border-radius:16px;padding:20px;background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.08); }
+        .order-card h2 { margin-top:0; }
+        .order-card input,.order-card select { width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:12px;margin:7px 0 12px;font-size:15px; }
+        .order-card button { width:100%;border:0;border-radius:10px;padding:14px;background:<%= campaign.themeColor %>;color:white;font-weight:900;font-size:1.05rem;cursor:pointer; }
+        @media(max-width:800px){.campaign-hero,.campaign-grid{grid-template-columns:1fr}.campaign-shell{padding:12px 10px 40px}.campaign-hero{padding:18px}.order-card{position:static}.campaign-timer{justify-content:center}.campaign-price{justify-content:center}.campaign-hero{text-align:center}}
+    </style>
+</head>
+<body>
+<main class="campaign-shell">
+    <section class="campaign-hero">
+        <div class="campaign-gallery">
+            <img id="campaignMainImage" src="<%= campaign.mainImage || (product && product.imageUrl) || '/images/placeholder.png' %>" alt="<%= campaign.title %>">
+            <% if (galleryImages && galleryImages.length > 1) { %>
+            <div class="campaign-thumbs">
+                <% galleryImages.forEach(function(image) { %>
+                <img src="<%= image %>" alt="<%= campaign.title %>" onclick="document.getElementById('campaignMainImage').src=this.src">
+                <% }) %>
+            </div>
+            <% } %>
+        </div>
+        <div>
+            <% if (campaign.badgeText) { %><span class="campaign-badge"><%= campaign.badgeText %></span><% } %>
+            <h1><%= campaign.heroTitle || campaign.title %></h1>
+            <% if (campaign.heroSubtitle) { %><p class="campaign-subtitle"><%= campaign.heroSubtitle %></p><% } %>
+            <div class="campaign-price">
+                <strong>৳ <%= Number(campaign.offerPrice || 0).toLocaleString() %></strong>
+                <% if (campaign.oldPrice) { %><del>৳ <%= Number(campaign.oldPrice).toLocaleString() %></del><% } %>
+            </div>
+            <div class="campaign-timer" id="campaignTimer">
+                <div class="timer-box"><strong id="timerDays">00</strong><span>দিন</span></div>
+                <div class="timer-box"><strong id="timerHours">00</strong><span>ঘণ্টা</span></div>
+                <div class="timer-box"><strong id="timerMinutes">00</strong><span>মিনিট</span></div>
+                <div class="timer-box"><strong id="timerSeconds">00</strong><span>সেকেন্ড</span></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="campaign-grid">
+        <div>
+            <% if (campaign.description) { %>
+            <section class="campaign-section">
+                <h2>পণ্যের বিবরণ</h2>
+                <div class="campaign-description"><%= campaign.description %></div>
+            </section>
+            <% } %>
+            <% if (features.length) { %>
+            <section class="campaign-section">
+                <h2>অফারের সুবিধা</h2>
+                <ul class="feature-list">
+                    <% features.forEach(function(feature) { %><li><%= feature %></li><% }) %>
+                </ul>
+            </section>
+            <% } %>
+            <% if (benefits.length) { %>
+            <section class="campaign-section">
+                <h2>কেন কিনবেন</h2>
+                <ul class="benefit-list">
+                    <% benefits.forEach(function(benefit) { %><li>✅ <%= benefit %></li><% }) %>
+                </ul>
+            </section>
+            <% } %>
+            <% if (campaign.deliveryText) { %>
+            <section class="campaign-section">
+                <h2>ডেলিভারি তথ্য</h2>
+                <p><%= campaign.deliveryText %></p>
+            </section>
+            <% } %>
+        </div>
+
+        <aside class="order-card" id="order">
+            <h2>অর্ডার করুন</h2>
+            <form method="POST" action="/create-order">
+                <input type="hidden" name="campaignId" value="<%= campaign.id %>">
+                <input type="hidden" name="productId" value="<%= campaign.productId || '' %>">
+                <input type="hidden" name="quantity" value="1">
+                <input type="text" name="name" required placeholder="আপনার নাম">
+                <input type="tel" name="phone" required placeholder="মোবাইল নাম্বার">
+                <textarea name="address" required placeholder="সম্পূর্ণ ঠিকানা" style="width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:9px;padding:12px;margin:7px 0 12px;font-size:15px;min-height:82px;"></textarea>
+                <select name="area" required>
+                    <option value="<%= campaign.insideDhakaCharge %>">ঢাকার ভিতরে - ৳ <%= campaign.insideDhakaCharge %></option>
+                    <option value="<%= campaign.outsideDhakaCharge %>">ঢাকার বাইরে - ৳ <%= campaign.outsideDhakaCharge %></option>
+                </select>
+                <select name="payment_method">
+                    <option value="Cash On Delivery">ক্যাশ অন ডেলিভারি</option>
+                </select>
+                <button type="submit"><%= campaign.buttonText || 'অর্ডার করুন' %> - ৳ <%= Number(campaign.offerPrice || 0).toLocaleString() %></button>
+            </form>
+        </aside>
+    </div>
+</main>
+<footer style="text-align:center;padding:24px;color:#64748b;">
+    <%= campaign.footerText || '' %>
+</footer>
+<script>
+(function() {
+    const hours = Math.max(1, Number('<%= campaign.timerHours %>') || 24);
+    const key = 'campaign_timer_<%= campaign.id %>';
+    let end = Number(localStorage.getItem(key));
+    if (!end || end < Date.now()) {
+        end = Date.now() + hours * 60 * 60 * 1000;
+        localStorage.setItem(key, String(end));
+    }
+    function tick() {
+        const remaining = Math.max(0, end - Date.now());
+        const totalSeconds = Math.floor(remaining / 1000);
+        document.getElementById('timerDays').textContent = String(Math.floor(totalSeconds / 86400)).padStart(2, '0');
+        document.getElementById('timerHours').textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, '0');
+        document.getElementById('timerMinutes').textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        document.getElementById('timerSeconds').textContent = String(totalSeconds % 60).padStart(2, '0');
+    }
+    tick();
+    setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
