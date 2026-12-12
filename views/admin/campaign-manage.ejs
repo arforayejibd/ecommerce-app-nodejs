@@ -18,11 +18,15 @@
                     <p style="color: var(--text-subtle); font-size: 0.88rem; margin-top: 0.2rem;">Create promotional landing pages and countdown discount campaigns</p>
                 </div>
                 <div>
-                    <button class="btn-edit" onclick="alert('Creating new landing campaign...')" style="background: var(--brand-coral-gradient); color: white; border: none; padding: 0.65rem 1.3rem; font-weight: 800; border-radius: 12px;">
+                    <button type="button" class="btn-edit" onclick="openCreateCampaign()" style="background: var(--brand-coral-gradient); color: white; border: none; padding: 0.65rem 1.3rem; font-weight: 800; border-radius: 12px;">
                         ➕ Create New Campaign
                     </button>
                 </div>
             </div>
+
+            <% if (typeof campaignError !== 'undefined' && campaignError) { %>
+            <div style="margin: 1rem 0; color: #dc2626;"><%= campaignError %></div>
+            <% } %>
 
             <div style="overflow-x: auto;">
                 <table class="admin-table">
@@ -37,39 +41,120 @@
                         </tr>
                     </thead>
                     <tbody>
+                        <% if (!campaigns || campaigns.length === 0) { %>
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding:2rem;">No campaigns created yet.</td>
+                        </tr>
+                        <% } %>
+                        <% campaigns.forEach(function(campaign) { %>
                         <tr>
                             <td>
-                                <strong style="color: var(--text-heading); font-size: 1.05rem;">🔥 Grand Clearance Sale 2026</strong>
-                                <div style="font-size: 0.8rem; color: var(--text-subtle);">URL: /campaign/clearance-sale</div>
+                                <strong style="color: var(--text-heading); font-size: 1.05rem;"><%= campaign.title %></strong>
+                                <div style="font-size: 0.8rem; color: var(--text-subtle);">URL: /campaign/<%= campaign.slug %></div>
                             </td>
-                            <td>Shaonobazar Nosepin Special</td>
-                            <td><strong style="color: #10b981;">৳ 750</strong> <span style="text-decoration: line-through; color: var(--text-subtle); font-size: 0.85rem;">৳ 1190</span></td>
-                            <td><span class="badge-tag" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">05:42:18</span></td>
-                            <td><span class="badge-tag" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">Active Live</span></td>
+                            <td><%= campaign.productTitle || '-' %></td>
+                            <td><strong style="color: #10b981;">৳ <%= campaign.offerPrice %></strong>
+                                <% if (campaign.oldPrice) { %><span style="text-decoration: line-through; color: var(--text-subtle); font-size: 0.85rem;">৳ <%= campaign.oldPrice %></span><% } %>
+                            </td>
+                            <td><span class="badge-tag" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><%= campaign.timerHours %> hours</span></td>
+                            <td><span class="badge-tag" style="background: <%= campaign.status ? 'rgba(16, 185, 129, 0.15); color: #10b981' : 'rgba(107, 114, 128, 0.15); color: #6b7280' %>;"><%= campaign.status ? 'Active Live' : 'Inactive' %></span></td>
                             <td>
-                                <button class="btn-edit">Edit</button>
-                                <button class="btn-delete" onclick="alert('Campaign deleted!')">Delete</button>
+                                <button type="button" class="btn-edit"
+                                    data-id="<%= campaign.id %>"
+                                    data-title="<%= campaign.title %>"
+                                    data-slug="<%= campaign.slug %>"
+                                    data-product-id="<%= campaign.productId || '' %>"
+                                    data-product-title="<%= campaign.productTitle || '' %>"
+                                    data-offer-price="<%= campaign.offerPrice %>"
+                                    data-old-price="<%= campaign.oldPrice || '' %>"
+                                    data-timer-hours="<%= campaign.timerHours %>"
+                                    data-status="<%= campaign.status %>"
+                                    onclick="openEditCampaign(this)">Edit</button>
+                                <form method="POST" action="/admin/campaign/status" style="display:inline;">
+                                    <input type="hidden" name="id" value="<%= campaign.id %>">
+                                    <button type="submit" class="btn-edit"><%= campaign.status ? 'Disable' : 'Enable' %></button>
+                                </form>
+                                <form method="POST" action="/admin/campaign/delete" style="display:inline;" onsubmit="return confirm('Delete this campaign?');">
+                                    <input type="hidden" name="id" value="<%= campaign.id %>">
+                                    <button type="submit" class="btn-delete">Delete</button>
+                                </form>
                             </td>
                         </tr>
-                        <tr>
-                            <td>
-                                <strong style="color: var(--text-heading); font-size: 1.05rem;">💍 Golden Ring Mega Offer</strong>
-                                <div style="font-size: 0.8rem; color: var(--text-subtle);">URL: /campaign/golden-ring</div>
-                            </td>
-                            <td>Premium Designer Ring</td>
-                            <td><strong style="color: #10b981;">৳ 950</strong> <span style="text-decoration: line-through; color: var(--text-subtle); font-size: 0.85rem;">৳ 1500</span></td>
-                            <td><span class="badge-tag" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">12:00:00</span></td>
-                            <td><span class="badge-tag" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">Active Live</span></td>
-                            <td>
-                                <button class="btn-edit">Edit</button>
-                                <button class="btn-delete" onclick="alert('Campaign deleted!')">Delete</button>
-                            </td>
-                        </tr>
+                        <% }) %>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
+
+    <div id="campaignModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:white; width:min(560px, calc(100% - 2rem)); max-height:90vh; overflow-y:auto; border-radius:16px; padding:1.5rem;">
+            <h3 id="campaignModalTitle">Create Campaign</h3>
+            <form id="campaignForm" method="POST" action="/admin/campaign/create">
+                <input type="hidden" name="id" id="campaignId">
+                <label>Campaign Title</label>
+                <input class="form-control" name="title" id="campaignTitle" required>
+                <label>URL Slug</label>
+                <input class="form-control" name="slug" id="campaignSlug" placeholder="summer-sale">
+                <label>Product</label>
+                <select class="form-control" name="productId" id="campaignProductId">
+                    <option value="">Custom / No linked product</option>
+                    <% products.forEach(function(product) { %>
+                    <option value="<%= product.id %>"><%= product.title %></option>
+                    <% }) %>
+                </select>
+                <label>Product Offer Text</label>
+                <input class="form-control" name="productTitle" id="campaignProductTitle">
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:.75rem;">
+                    <div><label>Offer Price</label><input class="form-control" type="number" step="0.01" name="offerPrice" id="campaignOfferPrice" required></div>
+                    <div><label>Old Price</label><input class="form-control" type="number" step="0.01" name="oldPrice" id="campaignOldPrice"></div>
+                    <div><label>Timer Hours</label><input class="form-control" type="number" min="1" name="timerHours" id="campaignTimerHours" value="24" required></div>
+                </div>
+                <input type="hidden" name="status" id="campaignStatus" value="true">
+                <div style="display:flex; justify-content:flex-end; gap:.75rem; margin-top:1rem;">
+                    <button type="button" class="btn-edit" onclick="closeCampaignModal()">Cancel</button>
+                    <button type="submit" class="btn-edit" style="background:#10b981; color:white;">Save Campaign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    function openCreateCampaign() {
+        document.getElementById('campaignModalTitle').textContent = 'Create Campaign';
+        document.getElementById('campaignForm').action = '/admin/campaign/create';
+        document.getElementById('campaignId').value = '';
+        document.getElementById('campaignTitle').value = '';
+        document.getElementById('campaignSlug').value = '';
+        document.getElementById('campaignProductId').value = '';
+        document.getElementById('campaignProductTitle').value = '';
+        document.getElementById('campaignOfferPrice').value = '';
+        document.getElementById('campaignOldPrice').value = '';
+        document.getElementById('campaignTimerHours').value = '24';
+        document.getElementById('campaignStatus').value = 'true';
+        document.getElementById('campaignModal').style.display = 'flex';
+    }
+    function openEditCampaign(button) {
+        document.getElementById('campaignModalTitle').textContent = 'Edit Campaign';
+        document.getElementById('campaignForm').action = '/admin/campaign/edit';
+        document.getElementById('campaignId').value = button.dataset.id;
+        document.getElementById('campaignTitle').value = button.dataset.title || '';
+        document.getElementById('campaignSlug').value = button.dataset.slug || '';
+        document.getElementById('campaignProductId').value = button.dataset.productId || '';
+        document.getElementById('campaignProductTitle').value = button.dataset.productTitle || '';
+        document.getElementById('campaignOfferPrice').value = button.dataset.offerPrice || '';
+        document.getElementById('campaignOldPrice').value = button.dataset.oldPrice || '';
+        document.getElementById('campaignTimerHours').value = button.dataset.timerHours || '24';
+        document.getElementById('campaignStatus').value = button.dataset.status === 'true' ? 'true' : 'false';
+        document.getElementById('campaignModal').style.display = 'flex';
+    }
+    function closeCampaignModal() {
+        document.getElementById('campaignModal').style.display = 'none';
+    }
+    document.getElementById('campaignModal').addEventListener('click', function(event) {
+        if (event.target === this) closeCampaignModal();
+    });
+    </script>
 
 </body>
 </html>

@@ -7,6 +7,7 @@ const User = require("../models/user");
 const Setting = require("../models/setting");
 const Category = require("../models/category");
 const SubCategory = require("../models/subcategory");
+const Campaign = require("../models/campaign");
 const Sequelize = require('sequelize');
 
 exports.getLogin = (req, res, next) => {
@@ -1525,17 +1526,123 @@ exports.getQuickPriceEdit = async (req, res, next) => {
 
 // 7. Campaigns Handlers
 exports.getCreateCampaign = (req, res, next) => {
-  res.render("admin/campaign-manage", {
-    pageTitle: "Create Campaign",
-    path: "/admin/campaign/create"
-  });
+  res.redirect("/admin/campaign/manage");
 };
 
 exports.getManageCampaigns = (req, res, next) => {
-  res.render("admin/campaign-manage", {
-    pageTitle: "Campaigns Management",
-    path: "/admin/campaign/manage"
+  Promise.all([
+    Campaign.findAll({ order: [['id', 'DESC']] }),
+    Product.findAll({ order: [['id', 'DESC']] })
+  ]).then(([campaigns, products]) => {
+    res.render("admin/campaign-manage", {
+      pageTitle: "Campaigns Management",
+      path: "/admin/campaign/manage",
+      campaigns: campaigns || [],
+      products: products || []
+    });
+  }).catch(err => {
+    console.log("Error loading campaigns:", err);
+    res.status(500).send("Unable to load campaigns.");
   });
+};
+
+function createCampaignSlug(title) {
+  return String(title || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || `campaign-${Date.now()}`;
+}
+
+exports.postCreateCampaign = async (req, res, next) => {
+  try {
+    const title = String(req.body.title || '').trim();
+    if (!title) {
+      return res.redirect("/admin/campaign/manage?error=title");
+    }
+
+    let slug = String(req.body.slug || '').trim().toLowerCase();
+    slug = slug ? createCampaignSlug(slug) : createCampaignSlug(title);
+
+    let product = null;
+    if (req.body.productId) {
+      product = await Product.findByPk(req.body.productId);
+    }
+
+    await Campaign.create({
+      title,
+      slug,
+      productId: product ? product.id : null,
+      productTitle: req.body.productTitle || (product ? product.title : ''),
+      offerPrice: Number(req.body.offerPrice) || 0,
+      oldPrice: Number(req.body.oldPrice) || (product ? product.oldPrice : 0),
+      timerHours: Math.max(1, Number(req.body.timerHours) || 24),
+      status: req.body.status !== 'false'
+    });
+    res.redirect("/admin/campaign/manage?success=created");
+  } catch (err) {
+    console.log("Error creating campaign:", err);
+    res.redirect("/admin/campaign/manage?error=create");
+  }
+};
+
+exports.postEditCampaign = async (req, res, next) => {
+  try {
+    const campaign = await Campaign.findByPk(req.body.id);
+    if (!campaign) {
+      return res.redirect("/admin/campaign/manage?error=not-found");
+    }
+
+    const title = String(req.body.title || '').trim();
+    if (!title) {
+      return res.redirect("/admin/campaign/manage?error=title");
+    }
+
+    let product = null;
+    if (req.body.productId) {
+      product = await Product.findByPk(req.body.productId);
+    }
+
+    campaign.title = title;
+    campaign.slug = String(req.body.slug || '').trim()
+      ? createCampaignSlug(req.body.slug)
+      : createCampaignSlug(title);
+    campaign.productId = product ? product.id : null;
+    campaign.productTitle = req.body.productTitle || (product ? product.title : '');
+    campaign.offerPrice = Number(req.body.offerPrice) || 0;
+    campaign.oldPrice = Number(req.body.oldPrice) || (product ? product.oldPrice : 0);
+    campaign.timerHours = Math.max(1, Number(req.body.timerHours) || 24);
+    campaign.status = req.body.status !== 'false';
+    await campaign.save();
+    res.redirect("/admin/campaign/manage?success=updated");
+  } catch (err) {
+    console.log("Error editing campaign:", err);
+    res.redirect("/admin/campaign/manage?error=edit");
+  }
+};
+
+exports.postToggleCampaignStatus = async (req, res, next) => {
+  try {
+    const campaign = await Campaign.findByPk(req.body.id);
+    if (campaign) {
+      campaign.status = !campaign.status;
+      await campaign.save();
+    }
+    res.redirect("/admin/campaign/manage");
+  } catch (err) {
+    console.log("Error toggling campaign:", err);
+    res.redirect("/admin/campaign/manage?error=status");
+  }
+};
+
+exports.postDeleteCampaign = async (req, res, next) => {
+  try {
+    await Campaign.destroy({ where: { id: req.body.id } });
+    res.redirect("/admin/campaign/manage?success=deleted");
+  } catch (err) {
+    console.log("Error deleting campaign:", err);
+    res.redirect("/admin/campaign/manage?error=delete");
+  }
 };
 
 // 8. Users & Roles Handlers

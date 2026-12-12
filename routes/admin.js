@@ -86,6 +86,10 @@ router.post("/banner/delete", isAdmin, adminController.postDeleteBanner);
 
 router.get("/campaign/create", isAdmin, adminController.getCreateCampaign);
 router.get("/campaign/manage", isAdmin, adminController.getManageCampaigns);
+router.post("/campaign/create", isAdmin, adminController.postCreateCampaign);
+router.post("/campaign/edit", isAdmin, adminController.postEditCampaign);
+router.post("/campaign/status", isAdmin, adminController.postToggleCampaignStatus);
+router.post("/campaign/delete", isAdmin, adminController.postDeleteCampaign);
 
 // Protected Users & Roles
 router.get("/users/manage", isAdmin, adminController.getAdminUsers);

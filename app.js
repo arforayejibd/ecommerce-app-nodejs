@@ -12,6 +12,7 @@ const Order = require("./models/order");
 const OrderItem = require("./models/order-item");
 const Category = require("./models/category");
 const SubCategory = require("./models/subcategory");
+const Campaign = require("./models/campaign");
 
 const compression = require('compression');
 const morgan = require('morgan');
