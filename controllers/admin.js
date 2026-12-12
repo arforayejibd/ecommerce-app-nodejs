@@ -1526,7 +1526,7 @@ exports.getQuickPriceEdit = async (req, res, next) => {
 
 // 7. Campaigns Handlers
 exports.getCreateCampaign = (req, res, next) => {
-  res.redirect("/admin/campaign/manage");
+  return exports.getManageCampaigns(req, res, next);
 };
 
 exports.getManageCampaigns = (req, res, next) => {

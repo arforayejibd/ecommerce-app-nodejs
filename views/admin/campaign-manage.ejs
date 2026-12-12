@@ -41,12 +41,12 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <% if (!campaigns || campaigns.length === 0) { %>
+                        <% if (typeof campaigns === 'undefined' || !campaigns || campaigns.length === 0) { %>
                         <tr>
                             <td colspan="6" style="text-align:center; padding:2rem;">No campaigns created yet.</td>
                         </tr>
                         <% } %>
-                        <% campaigns.forEach(function(campaign) { %>
+                        <% if (typeof campaigns !== 'undefined' && campaigns) { campaigns.forEach(function(campaign) { %>
                         <tr>
                             <td>
                                 <strong style="color: var(--text-heading); font-size: 1.05rem;"><%= campaign.title %></strong>
@@ -80,7 +80,7 @@
                                 </form>
                             </td>
                         </tr>
-                        <% }) %>
+                        <% }) } %>
                     </tbody>
                 </table>
             </div>
@@ -99,9 +99,9 @@
                 <label>Product</label>
                 <select class="form-control" name="productId" id="campaignProductId">
                     <option value="">Custom / No linked product</option>
-                    <% products.forEach(function(product) { %>
+                    <% if (typeof products !== 'undefined' && products) { products.forEach(function(product) { %>
                     <option value="<%= product.id %>"><%= product.title %></option>
-                    <% }) %>
+                    <% }) } %>
                 </select>
                 <label>Product Offer Text</label>
                 <input class="form-control" name="productTitle" id="campaignProductTitle">
