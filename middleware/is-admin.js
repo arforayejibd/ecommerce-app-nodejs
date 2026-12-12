@@ -1,5 +1,9 @@
 const crypto = require('crypto');
-const SECRET = "onecommerce_secret_session_key_987";
+const SECRET = process.env.SESSION_SECRET;
+
+if (!SECRET) {
+  throw new Error('SESSION_SECRET must be configured before loading admin authentication');
+}
 
 function verifyToken(token) {
   try {

@@ -22,6 +22,10 @@ const session = require("express-session");
 
 const app = express();
 
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.includes('replace_with')) {
+  throw new Error('SESSION_SECRET must be configured before starting the application');
+}
+
 app.set("view engine", "ejs");
 app.set("views", "views");
 
@@ -41,7 +45,7 @@ app.use(express.static(path.join(__dirname, "public")));app.set('trust proxy', 1
 // Session Middleware
 app.use(
   session({
-    secret: "onecommerce_secret_session_key_987",
+    secret: process.env.SESSION_SECRET,
     resave: true,
     saveUninitialized: true,
     cookie: {

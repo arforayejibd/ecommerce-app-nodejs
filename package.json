@@ -10,25 +10,24 @@
     "start:dev": "nodemon app.js",
     "deploy": "node deploy.js"
   },
+  "engines": {
+    "node": ">=18"
+  },
   "author": "Maximilian Schwarzmüller",
   "license": "ISC",
   "devDependencies": {
-    "nodemon": "^1.18.3",
+    "nodemon": "^3.1.14",
     "ssh2-sftp-client": "^12.1.1"
   },
   "dependencies": {
-    "body-parser": "^1.18.3",
-    "compresion": "^1.7.11",
-    "compression": "^1.7.4",
-    "dotenv": "^16.4.5",
-    "ejs": "^2.6.1",
-    "express": "^4.16.3",
-    "express-handlebars": "^3.0.0",
+    "body-parser": "^1.20.9",
+    "compression": "^1.8.2",
+    "dotenv": "^16.6.1",
+    "ejs": "^3.1.10",
+    "express": "^4.22.3",
     "express-session": "^1.19.0",
-    "helmet": "^7.1.0",
-    "morgan": "^1.10.0",
-    "mysql2": "^3.9.7",
-    "pug": "^2.0.3",
-    "sequelize": "^6.37.3"
+    "morgan": "^1.12.1",
+    "mysql2": "^3.26.6",
+    "sequelize": "^6.37.8"
   }
 }

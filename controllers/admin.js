@@ -23,7 +23,11 @@ exports.getLogin = (req, res, next) => {
   });
 };
 
-const SECRET = "onecommerce_secret_session_key_987";
+const SECRET = process.env.SESSION_SECRET;
+
+if (!SECRET) {
+  throw new Error('SESSION_SECRET must be configured before loading admin authentication');
+}
 
 function createAdminToken() {
   const payload = JSON.stringify({ admin: true, exp: Date.now() + (7 * 24 * 60 * 60 * 1000) });
