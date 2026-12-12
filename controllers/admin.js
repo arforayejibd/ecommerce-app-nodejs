@@ -1526,7 +1526,20 @@ exports.getQuickPriceEdit = async (req, res, next) => {
 
 // 7. Campaigns Handlers
 exports.getCreateCampaign = (req, res, next) => {
-  return exports.getManageCampaigns(req, res, next);
+  Product.findAll({ order: [['id', 'DESC']] }).then(products => {
+    res.render("admin/campaign-create", {
+      pageTitle: "Create Campaign",
+      path: "/admin/campaign/create",
+      products: products || []
+    });
+  }).catch(err => {
+    console.log("Error loading campaign products:", err);
+    res.render("admin/campaign-create", {
+      pageTitle: "Create Campaign",
+      path: "/admin/campaign/create",
+      products: []
+    });
+  });
 };
 
 exports.getManageCampaigns = (req, res, next) => {

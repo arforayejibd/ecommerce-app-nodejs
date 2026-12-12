@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Campaign - <%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.name) ? siteSettings.name : 'One Commerce' %> Admin Backend</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-body">
+    <%- include('../includes/admin-navigation.ejs') %>
+
+    <div class="admin-wrapper">
+        <div class="admin-content-box" style="max-width:900px;">
+            <div class="box-header">
+                <div>
+                    <h2>➕ Create Campaign</h2>
+                    <p style="color:var(--text-subtle); margin-top:.2rem;">Create a promotional landing page campaign</p>
+                </div>
+                <a href="/admin/campaign/manage" class="btn-edit">All Campaigns</a>
+            </div>
+
+            <form method="POST" action="/admin/campaign/create" style="padding:1.25rem;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div>
+                        <label>Campaign Title</label>
+                        <input class="form-control" name="title" required placeholder="Summer Mega Sale">
+                    </div>
+                    <div>
+                        <label>URL Slug</label>
+                        <input class="form-control" name="slug" placeholder="summer-mega-sale">
+                    </div>
+                    <div>
+                        <label>Linked Product</label>
+                        <select class="form-control" name="productId" id="campaignProductId">
+                            <option value="">Custom / No linked product</option>
+                            <% if (typeof products !== 'undefined' && products) { products.forEach(function(product) { %>
+                            <option value="<%= product.id %>" data-title="<%= product.title %>" data-price="<%= product.price %>" data-old-price="<%= product.oldPrice || '' %>"><%= product.title %></option>
+                            <% }) } %>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Product Offer Text</label>
+                        <input class="form-control" name="productTitle" id="campaignProductTitle" placeholder="Special product offer">
+                    </div>
+                    <div>
+                        <label>Offer Price (৳)</label>
+                        <input class="form-control" type="number" step="0.01" name="offerPrice" id="campaignOfferPrice" required>
+                    </div>
+                    <div>
+                        <label>Old Price (৳)</label>
+                        <input class="form-control" type="number" step="0.01" name="oldPrice" id="campaignOldPrice">
+                    </div>
+                    <div>
+                        <label>Timer Hours</label>
+                        <input class="form-control" type="number" min="1" name="timerHours" value="24" required>
+                    </div>
+                    <div>
+                        <label>Status</label>
+                        <select class="form-control" name="status">
+                            <option value="true">Active Live</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:.75rem; margin-top:1.25rem;">
+                    <a href="/admin/campaign/manage" class="btn-edit">Cancel</a>
+                    <button type="submit" class="btn-edit" style="background:#10b981;color:white;">Create Campaign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    document.getElementById('campaignProductId').addEventListener('change', function() {
+        const selected = this.options[this.selectedIndex];
+        if (!selected || !selected.value) return;
+        document.getElementById('campaignProductTitle').value = selected.dataset.title || '';
+        document.getElementById('campaignOfferPrice').value = selected.dataset.price || '';
+        document.getElementById('campaignOldPrice').value = selected.dataset.oldPrice || '';
+    });
+    </script>
+</body>
+</html>

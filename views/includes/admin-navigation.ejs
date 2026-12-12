@@ -570,7 +570,7 @@
             <span class="menu-text">Landing Page</span>
             <i class="fe-chevron-right menu-arrow"></i>
           </a>
-          <div class="collapse <%= path === '/admin/banner-settings' ? 'show' : '' %>">
+          <div class="collapse <%= path === '/admin/banner-settings' || path === '/admin/campaign/create' || path === '/admin/campaign/manage' ? 'show' : '' %>">
             <ul class="nav-second-level">
               <li><a href="/admin/campaign/create" class="sidebar-link"><span>Create Campaign</span></a></li>
               <li><a href="/admin/campaign/manage" class="sidebar-link"><span>All Campaigns</span></a></li>
