@@ -18,9 +18,9 @@
                     <p style="color: var(--text-subtle); font-size: 0.88rem; margin-top: 0.2rem;">Create promotional landing pages and countdown discount campaigns</p>
                 </div>
                 <div>
-                    <button type="button" class="btn-edit" onclick="openCreateCampaign()" style="background: var(--brand-coral-gradient); color: white; border: none; padding: 0.65rem 1.3rem; font-weight: 800; border-radius: 12px;">
+                    <a href="/admin/campaign/create" class="btn-edit" style="background: var(--brand-coral-gradient); color: white; border: none; padding: 0.65rem 1.3rem; font-weight: 800; border-radius: 12px; text-decoration: none;">
                         ➕ Create New Campaign
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -120,20 +120,6 @@
     </div>
 
     <script>
-    function openCreateCampaign() {
-        document.getElementById('campaignModalTitle').textContent = 'Create Campaign';
-        document.getElementById('campaignForm').action = '/admin/campaign/create';
-        document.getElementById('campaignId').value = '';
-        document.getElementById('campaignTitle').value = '';
-        document.getElementById('campaignSlug').value = '';
-        document.getElementById('campaignProductId').value = '';
-        document.getElementById('campaignProductTitle').value = '';
-        document.getElementById('campaignOfferPrice').value = '';
-        document.getElementById('campaignOldPrice').value = '';
-        document.getElementById('campaignTimerHours').value = '24';
-        document.getElementById('campaignStatus').value = 'true';
-        document.getElementById('campaignModal').style.display = 'flex';
-    }
     function openEditCampaign(button) {
         document.getElementById('campaignModalTitle').textContent = 'Edit Campaign';
         document.getElementById('campaignForm').action = '/admin/campaign/edit';
