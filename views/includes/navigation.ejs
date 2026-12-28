@@ -123,11 +123,30 @@
         <li><a href="/" class="<%= path === '/' ? 'active' : '' %>"><i class="fa-solid fa-house"></i> <%= typeof __ !== 'undefined' ? __('Home') : 'Home' %></a></li>
         
         <% if (typeof globalCategories !== 'undefined' && globalCategories && globalCategories.length > 0) { %>
-            <% globalCategories.forEach(cat => { %>
-                <li>
-                    <a href="/products?category=<%= encodeURIComponent(cat.name) %>">
-                        <i class="fa-solid fa-layer-group"></i> <%= cat.name %>
-                    </a>
+            <% globalCategories.forEach((cat, idx) => { %>
+                <% const hasSubs = cat.subcategories && cat.subcategories.length > 0; %>
+                <li class="<%= hasSubs ? 'drawer-has-sub' : '' %>">
+                    <div class="drawer-cat-row">
+                        <a href="/products?category=<%= encodeURIComponent(cat.name) %>" style="flex: 1;">
+                            <i class="fa-solid fa-layer-group"></i> <%= cat.name %>
+                        </a>
+                        <% if (hasSubs) { %>
+                            <button type="button" class="drawer-sub-toggle" onclick="toggleMobileSubmenu(this)" aria-label="Toggle subcategories">
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                        <% } %>
+                    </div>
+                    <% if (hasSubs) { %>
+                        <ul class="drawer-sub-list">
+                            <% cat.subcategories.forEach(sub => { %>
+                                <li>
+                                    <a href="/products?category=<%= encodeURIComponent(cat.name) %>&subcategory=<%= encodeURIComponent(sub.name) %>">
+                                        <i class="fa-solid fa-angle-right"></i> <%= sub.name %>
+                                    </a>
+                                </li>
+                            <% }); %>
+                        </ul>
+                    <% } %>
                 </li>
             <% }); %>
         <% } else { %>
@@ -142,7 +161,49 @@
     </ul>
 </aside>
 
+<style>
+    .drawer-cat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .drawer-sub-toggle {
+        background: transparent;
+        border: none;
+        color: #64748b;
+        padding: 0.65rem 0.9rem;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: transform 0.2s ease;
+    }
+    .drawer-has-sub.open .drawer-sub-toggle {
+        transform: rotate(180deg);
+        color: #fe5200;
+    }
+    .drawer-sub-list {
+        display: none;
+        list-style: none;
+        padding: 0 0 0.35rem 1.4rem;
+        margin: 0;
+        background: rgba(15, 23, 42, 0.03);
+    }
+    .drawer-has-sub.open .drawer-sub-list {
+        display: block;
+    }
+    .drawer-sub-list li a {
+        display: block;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.86rem;
+        color: #475569;
+        text-decoration: none;
+    }
+</style>
+
 <script>
+    function toggleMobileSubmenu(btn) {
+        const item = btn.closest('.drawer-has-sub');
+        if (item) item.classList.toggle('open');
+    }
     function toggleMobileDrawer() {
         const drawer = document.getElementById('mobileDrawer');
         const overlay = document.getElementById('drawerOverlay');
