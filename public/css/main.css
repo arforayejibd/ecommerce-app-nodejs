@@ -243,17 +243,15 @@ main {
   background: var(--brand-secondary);
   color: white;
   box-shadow: 0 4px 15px rgba(15, 23, 42, 0.15);
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.nh-navbar::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
+  position: relative;
+  z-index: 950;
 }
 
 .nh-nav-list {
   list-style: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
   max-width: 1320px;
