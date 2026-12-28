@@ -33,7 +33,7 @@ const SITES = {
     remotePath: process.env.SITE2_REMOTE_PATH || '/home/sodaitop/doctorsecret'
   },
   baang: {
-    name: 'BaangBD',
+    name: 'BangTheFrog',
     host: process.env.BAANG_HOST || '103.112.62.87',
     port: parseInt(process.env.BAANG_PORT || '22', 10),
     username: process.env.BAANG_USER || 'baangbdc',
@@ -45,7 +45,8 @@ const SITES = {
 // Aliases for site keys
 const ALIASES = {
   site1: 'adiba',
-  main: 'adiba'
+  main: 'adiba',
+  bangthefrog: 'baang'
 };
 
 const IGNORED = [
