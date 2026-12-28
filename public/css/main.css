@@ -735,7 +735,19 @@ main {
   }
 }
 
-/* Proportional scale-down for 13" / 14" laptop viewports */
+/* Generous side margins on desktop & proportional scale-down for 13" / 14" laptops */
+@media (min-width: 992px) {
+  main,
+  .announce-container,
+  .header-container,
+  .nh-nav-list,
+  .footer-container {
+    max-width: 1240px;
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
 @media (min-width: 992px) and (max-width: 1440px) {
   html {
     font-size: 14px;
@@ -746,6 +758,8 @@ main {
   .header-container,
   .nh-nav-list,
   .footer-container {
-    max-width: 1180px;
+    max-width: 1120px;
+    padding-left: 2rem;
+    padding-right: 2rem;
   }
 }
