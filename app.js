@@ -14,6 +14,7 @@ const Category = require("./models/category");
 const SubCategory = require("./models/subcategory");
 const Campaign = require("./models/campaign");
 const ProductAttribute = require("./models/product-attribute");
+const Page = require("./models/page");
 
 const compression = require('compression');
 const morgan = require('morgan');
@@ -289,6 +290,7 @@ sequelize
     sequelize.query("ALTER TABLE products ADD COLUMN stock INT DEFAULT 50;").catch(e => {});
     sequelize.query("ALTER TABLE products ADD COLUMN purchasePrice DOUBLE DEFAULT 0;").catch(e => {});
     sequelize.query("ALTER TABLE products ADD COLUMN images TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE products ADD COLUMN deliveryNote VARCHAR(500) NULL;").catch(e => {});
     sequelize.query("ALTER TABLE settings ADD COLUMN language VARCHAR(20) DEFAULT 'bn';").catch(e => {});
     sequelize.query("ALTER TABLE order_items ADD COLUMN price DOUBLE NULL;").catch(e => {});
     sequelize.query("ALTER TABLE orderItems ADD COLUMN price DOUBLE NULL;").catch(e => {});

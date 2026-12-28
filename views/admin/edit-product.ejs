@@ -540,6 +540,12 @@
                                     </div>
                                 </label>
 
+                                <div class="form-group" style="margin-top: 0.35rem; margin-bottom: 0;">
+                                    <label class="form-label" style="font-size: 0.84rem;">Delivery &amp; Return Guarantee Note</label>
+                                    <input type="text" name="deliveryNote" class="form-control" value="<%= editing && product.deliveryNote ? product.deliveryNote : '' %>" placeholder="Cash on Delivery Nationwide. 7-Day Easy Return Guarantee.">
+                                    <small style="display: block; margin-top: 0.3rem; font-size: 0.75rem; color: #64748b;">Leave blank to show default: Cash on Delivery Nationwide. 7-Day Easy Return Guarantee.</small>
+                                </div>
+
                                 <label class="checkbox-card">
                                     <input type="checkbox" name="isFeatured" value="true" checked>
                                     <div>

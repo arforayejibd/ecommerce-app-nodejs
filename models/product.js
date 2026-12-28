@@ -57,6 +57,10 @@ const Product = sequelize.define("product", {
     type: Sequelize.TEXT,
     allowNull: true,
   },
+  deliveryNote: {
+    type: Sequelize.STRING(500),
+    allowNull: true,
+  },
 });
 
 module.exports = Product;

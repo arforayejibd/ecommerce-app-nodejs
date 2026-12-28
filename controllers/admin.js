@@ -9,6 +9,8 @@ const Category = require("../models/category");
 const SubCategory = require("../models/subcategory");
 const Campaign = require("../models/campaign");
 const ProductAttribute = require("../models/product-attribute");
+const Page = require("../models/page");
+const { ensureDefaultPages } = require("../util/default-pages");
 const Sequelize = require('sequelize');
 
 exports.getLogin = (req, res, next) => {
@@ -1939,11 +1941,79 @@ exports.getSocialMedia = (req, res, next) => {
 };
 
 exports.getContactInfo = (req, res, next) => {
-  renderGenericAdminPage(res, "Contact Info", "/admin/contact/manage", "📞", "Update customer support phone numbers, email, and store address.");
+  res.redirect("/admin/page/manage");
 };
 
-exports.getCustomPages = (req, res, next) => {
-  renderGenericAdminPage(res, "Custom Pages", "/admin/page/manage", "📄", "Manage Privacy Policy, Terms & Conditions, and Return Policy pages.");
+exports.getCustomPages = async (req, res, next) => {
+  try {
+    await ensureDefaultPages(Page);
+    const pages = await Page.findAll({ order: [['id', 'ASC']] });
+    res.render("admin/custom-pages", {
+      pageTitle: "Footer & Policy Pages",
+      path: "/admin/page/manage",
+      pages: pages || []
+    });
+  } catch (err) {
+    console.log("Error in getCustomPages:", err);
+    res.render("admin/custom-pages", {
+      pageTitle: "Footer & Policy Pages",
+      path: "/admin/page/manage",
+      pages: []
+    });
+  }
+};
+
+exports.postSaveCustomPage = async (req, res, next) => {
+  try {
+    await Page.sync();
+    const { id, title, slug, content, status } = req.body;
+    const cleanTitle = (title || '').trim();
+    const cleanSlug = (slug || cleanTitle)
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/(^-|-$)+/g, '') || ('page-' + Date.now());
+    const isActive = status === 'on' || status === '1' || status === 'true';
+
+    if (id) {
+      const page = await Page.findByPk(id);
+      if (page) {
+        page.title = cleanTitle || page.title;
+        page.slug = cleanSlug;
+        page.content = content || '';
+        page.status = isActive;
+        await page.save();
+      }
+    } else if (cleanTitle) {
+      const existing = await Page.findOne({ where: { slug: cleanSlug } });
+      if (existing) {
+        existing.title = cleanTitle;
+        existing.content = content || '';
+        existing.status = isActive;
+        await existing.save();
+      } else {
+        await Page.create({
+          title: cleanTitle,
+          slug: cleanSlug,
+          content: content || '',
+          status: isActive
+        });
+      }
+    }
+    res.redirect("/admin/page/manage");
+  } catch (err) {
+    console.log("Error in postSaveCustomPage:", err);
+    res.redirect("/admin/page/manage");
+  }
+};
+
+exports.postDeleteCustomPage = async (req, res, next) => {
+  try {
+    await Page.destroy({ where: { id: req.body.id } });
+    res.redirect("/admin/page/manage");
+  } catch (err) {
+    console.log("Error in postDeleteCustomPage:", err);
+    res.redirect("/admin/page/manage");
+  }
 };
 
 exports.getShippingCharges = (req, res, next) => {
@@ -2332,6 +2402,7 @@ exports.postAddProduct = async (req, res, next) => {
     const subCategory = req.body.subcategory || req.body.subCategory || null;
     const isHotDeal = req.body.isHotDeal === "true" || req.body.isHotDeal === true || req.body.isHotDeal === "on";
     const isFreeDelivery = req.body.isFreeDelivery === "true" || req.body.isFreeDelivery === true || req.body.isFreeDelivery === "on";
+    const deliveryNote = req.body.deliveryNote ? req.body.deliveryNote.trim() : null;
 
     let rawGallery = req.body['galleryImages[]'] || req.body.galleryImages || req.body.gallery_images || [];
     if (!Array.isArray(rawGallery)) {
@@ -2356,7 +2427,7 @@ exports.postAddProduct = async (req, res, next) => {
     try {
       if (adminUser && typeof adminUser.createProduct === 'function') {
         createdProduct = await adminUser.createProduct({
-          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, isHotDeal, isFreeDelivery, images: imagesStr, userId: userIdVal
+          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
         });
       }
     } catch (e1) {
@@ -2367,7 +2438,7 @@ exports.postAddProduct = async (req, res, next) => {
     if (!createdProduct) {
       try {
         createdProduct = await Product.create({
-          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, isHotDeal, isFreeDelivery, images: imagesStr, userId: userIdVal
+          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
         });
       } catch (e2) {
         console.log("postAddProduct Attempt 2 failed:", e2.message);
@@ -2386,7 +2457,7 @@ exports.postAddProduct = async (req, res, next) => {
 
           try {
             createdProduct = await Product.create({
-              title: safeTitle, price, oldPrice, stock, purchasePrice, imageUrl, description: safeDesc, category, subCategory, isHotDeal, isFreeDelivery, images: imagesStr, userId: userIdVal
+              title: safeTitle, price, oldPrice, stock, purchasePrice, imageUrl, description: safeDesc, category, subCategory, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
             });
           } catch (e4) {
             console.log("postAddProduct Attempt 4 failed:", e4.message);
@@ -2471,6 +2542,7 @@ exports.postEditProduct = async (req, res, next) => {
       const cleanDesc = cleanInputText(rawDesc) || product.description;
       const subCategory = req.body.subcategory || req.body.subCategory || product.subCategory || null;
       const isFreeDelivery = req.body.isFreeDelivery === "true" || req.body.isFreeDelivery === true || req.body.isFreeDelivery === "on";
+      const deliveryNote = req.body.deliveryNote !== undefined ? (req.body.deliveryNote.trim() || null) : product.deliveryNote;
       const stockVal = req.body.stock !== undefined && req.body.stock !== '' ? parseInt(req.body.stock) : (product.stock !== undefined && product.stock !== null ? product.stock : 50);
       const purchasePriceVal = req.body.purchasePrice !== undefined && req.body.purchasePrice !== '' ? parseFloat(req.body.purchasePrice) : (product.purchasePrice !== undefined && product.purchasePrice !== null ? product.purchasePrice : 450);
 
@@ -2500,6 +2572,7 @@ exports.postEditProduct = async (req, res, next) => {
         subCategory: subCategory,
         isHotDeal: req.body.isHotDeal === "true" || req.body.isHotDeal === true || req.body.isHotDeal === "on",
         isFreeDelivery: isFreeDelivery,
+        deliveryNote: deliveryNote,
         images: imagesStr,
         userId: userIdVal
       };

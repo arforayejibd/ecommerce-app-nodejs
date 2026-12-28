@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Footer & Policy Pages - <%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.name) ? siteSettings.name : 'One Commerce' %> Admin</title>
+    <link rel="stylesheet" href="/backEnd/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/icons.min.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/app.min.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/sidebar-modern.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/theme-dark.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        [data-theme="dark"] body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .content-page {
+            margin-top: 85px !important;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .hero-banner-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+        }
+        [data-theme="dark"] .hero-banner-card {
+            background: #1e293b;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .content-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        }
+        [data-theme="dark"] .content-card {
+            background: #1e293b;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .page-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 1055;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .page-modal-backdrop.open {
+            display: flex;
+        }
+        .page-modal-box {
+            width: min(720px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+        [data-theme="dark"] .page-modal-box {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="admin-body">
+    <%- include('../includes/admin-navigation.ejs') %>
+
+    <div class="content-page">
+        <div class="container-fluid p-0">
+            <div class="hero-banner-card d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                        <i class="fe-file-text text-primary"></i>
+                        <span>Footer & Policy Pages</span>
+                    </h4>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                        Update Contact Us, Delivery Rules, Return Policy, Terms of Service, Privacy Policy & Shipping Policy pages.
+                    </p>
+                </div>
+                <button type="button" class="btn btn-primary" style="background: #fe5200; border-color: #fe5200;" onclick="openNewPageModal()">
+                    <i class="fe-plus me-1"></i> Add Custom Page
+                </button>
+            </div>
+
+            <div class="content-card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 55px;">#</th>
+                                <th>Page Title</th>
+                                <th>URL Path</th>
+                                <th>Status</th>
+                                <th style="width: 190px;" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (pages && pages.length > 0) { %>
+                                <% pages.forEach((p, idx) => { %>
+                                    <% const liveUrl = p.slug === 'contact-us' ? '/contact' : '/page/' + p.slug; %>
+                                    <tr>
+                                        <td><%= idx + 1 %></td>
+                                        <td><strong><%= p.title %></strong></td>
+                                        <td>
+                                            <a href="<%= liveUrl %>" target="_blank" class="text-decoration-none">
+                                                <code><%= liveUrl %></code> <i class="fe-external-link ms-1" style="font-size: 12px;"></i>
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge <%= p.status ? 'bg-soft-success text-success' : 'bg-soft-danger text-danger' %>">
+                                                <%= p.status ? 'Published' : 'Hidden' %>
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info me-1"
+                                                data-id="<%= p.id %>"
+                                                data-title="<%= p.title %>"
+                                                data-slug="<%= p.slug %>"
+                                                data-content="<%= encodeURIComponent(p.content || '') %>"
+                                                data-status="<%= p.status ? 'true' : 'false' %>"
+                                                onclick="openEditPageModal(this)"
+                                            >
+                                                <i class="fe-edit"></i> Edit
+                                            </button>
+                                            <form method="POST" action="/admin/page/delete" style="display:inline;" onsubmit="return confirm('Delete this page?');">
+                                                <input type="hidden" name="id" value="<%= p.id %>">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fe-trash-2"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No pages found.</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pageModal" class="page-modal-backdrop">
+        <div class="page-modal-box">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 id="pageModalTitle" class="mb-0 fw-bold">Edit Page</h5>
+                <button type="button" class="btn-close" onclick="closePageModal()"></button>
+            </div>
+            <form method="POST" action="/admin/page/save">
+                <input type="hidden" name="id" id="pageId">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label class="form-label">Page Title *</label>
+                        <input type="text" name="title" id="pageTitleInput" class="form-control" required>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Slug (URL) *</label>
+                        <input type="text" name="slug" id="pageSlugInput" class="form-control" placeholder="e.g. delivery-rules" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Page Content (HTML or Text) *</label>
+                    <textarea name="content" id="pageContentInput" rows="10" class="form-control" placeholder="Write page details here..." required></textarea>
+                    <small class="text-muted">You can write plain text or HTML tags (&lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;li&gt;, &lt;strong&gt;).</small>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" name="status" id="pageStatusInput" checked>
+                    <label class="form-check-label" for="pageStatusInput">Published</label>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light" onclick="closePageModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background: #fe5200; border-color: #fe5200;">
+                        <i class="fe-save me-1"></i> Save Page
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/backEnd/assets/js/vendor.min.js"></script>
+    <script src="/backEnd/assets/js/app.min.js"></script>
+    <script>
+        function openNewPageModal() {
+            document.getElementById('pageModalTitle').textContent = 'Add Custom Page';
+            document.getElementById('pageId').value = '';
+            document.getElementById('pageTitleInput').value = '';
+            document.getElementById('pageSlugInput').value = '';
+            document.getElementById('pageContentInput').value = '';
+            document.getElementById('pageStatusInput').checked = true;
+            document.getElementById('pageModal').classList.add('open');
+        }
+        function openEditPageModal(btn) {
+            document.getElementById('pageModalTitle').textContent = 'Edit Page';
+            document.getElementById('pageId').value = btn.dataset.id;
+            document.getElementById('pageTitleInput').value = btn.dataset.title || '';
+            document.getElementById('pageSlugInput').value = btn.dataset.slug || '';
+            document.getElementById('pageContentInput').value = decodeURIComponent(btn.dataset.content || '');
+            document.getElementById('pageStatusInput').checked = btn.dataset.status === 'true';
+            document.getElementById('pageModal').classList.add('open');
+        }
+        function closePageModal() {
+            document.getElementById('pageModal').classList.remove('open');
+        }
+        document.getElementById('pageModal').addEventListener('click', function(e) {
+            if (e.target === this) closePageModal();
+        });
+    </script>
+</body>
+</html>

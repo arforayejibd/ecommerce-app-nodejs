@@ -974,3 +974,41 @@ exports.getOrderTrack = async (req, res, next) => {
     });
   }
 };
+
+exports.getPage = async (req, res, next) => {
+  const Page = require('../models/page');
+  const { ensureDefaultPages, DEFAULT_PAGES } = require('../util/default-pages');
+  const slug = (req.params.slug || '').toLowerCase();
+
+  try {
+    await ensureDefaultPages(Page);
+    const page = await Page.findOne({ where: { slug, status: true } });
+    if (page) {
+      return res.render('shop/page', {
+        path: slug === 'contact-us' ? '/contact' : `/page/${slug}`,
+        pageTitle: page.title,
+        page: page.get ? page.get({ plain: true }) : page,
+        isContactPage: slug === 'contact-us'
+      });
+    }
+  } catch (err) {
+    console.log('Error loading page:', err.message);
+  }
+
+  const fallback = DEFAULT_PAGES.find(p => p.slug === slug);
+  if (fallback) {
+    return res.render('shop/page', {
+      path: slug === 'contact-us' ? '/contact' : `/page/${slug}`,
+      pageTitle: fallback.title,
+      page: fallback,
+      isContactPage: slug === 'contact-us'
+    });
+  }
+
+  return res.status(404).render('404', { pageTitle: 'Page Not Found', path: '/' });
+};
+
+exports.getContactPage = (req, res, next) => {
+  req.params.slug = 'contact-us';
+  return exports.getPage(req, res, next);
+};

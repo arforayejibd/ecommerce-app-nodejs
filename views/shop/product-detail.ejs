@@ -620,7 +620,7 @@
                 <div>
                     <strong><%= typeof __ !== 'undefined' ? __('Inside Dhaka') : 'Inside Dhaka' %>: ৳<%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.delivery_inside) ? siteSettings.delivery_inside : 60 %></strong> &nbsp;|&nbsp; 
                     <strong><%= typeof __ !== 'undefined' ? __('Outside Dhaka') : 'Outside Dhaka' %>: ৳<%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.delivery_outside) ? siteSettings.delivery_outside : 120 %></strong><br>
-                    Cash on Delivery Nationwide. 7-Day Easy Return Guarantee.
+                    <%= (product.deliveryNote && product.deliveryNote.trim()) ? product.deliveryNote : 'Cash on Delivery Nationwide. 7-Day Easy Return Guarantee.' %>
                 </div>
             </div>
         </div>

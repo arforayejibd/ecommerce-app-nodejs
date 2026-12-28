@@ -110,6 +110,9 @@ router.post("/settings", isAdmin, adminController.postSettings);
 router.get("/social-media/manage", isAdmin, adminController.getSocialMedia);
 router.get("/contact/manage", isAdmin, adminController.getContactInfo);
 router.get("/page/manage", isAdmin, adminController.getCustomPages);
+router.get("/pages/manage", isAdmin, adminController.getCustomPages);
+router.post("/page/save", isAdmin, adminController.postSaveCustomPage);
+router.post("/page/delete", isAdmin, adminController.postDeleteCustomPage);
 router.get("/shipping-charge/manage", isAdmin, adminController.getShippingCharges);
 router.get("/orderstatus/manage", isAdmin, adminController.getOrderStatuses);
 

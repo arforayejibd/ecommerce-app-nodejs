@@ -1,0 +1,115 @@
+<%- include('../includes/head.ejs') %>
+<style>
+    .policy-page-wrapper {
+        max-width: 900px;
+        margin: 2.25rem auto 4rem;
+        padding: 0 1rem;
+    }
+    .policy-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 2.25rem 2.5rem;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+    .policy-header {
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 1.15rem;
+        margin-bottom: 1.5rem;
+    }
+    .policy-title {
+        font-size: 1.65rem;
+        font-weight: 900;
+        color: #0f172a;
+        margin: 0;
+    }
+    .policy-content {
+        color: #334155;
+        font-size: 0.98rem;
+        line-height: 1.8;
+    }
+    .policy-content h2,
+    .policy-content h3,
+    .policy-content h4 {
+        color: #0f172a;
+        font-weight: 800;
+        margin-top: 1.25rem;
+        margin-bottom: 0.6rem;
+    }
+    .policy-content ul,
+    .policy-content ol {
+        padding-left: 1.35rem;
+        margin-bottom: 1rem;
+    }
+    .policy-content li {
+        margin-bottom: 0.45rem;
+    }
+    .contact-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1rem;
+        margin-top: 1.75rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f1f5f9;
+    }
+    .contact-info-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+    }
+    .contact-info-item span {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+    }
+    .contact-info-item strong {
+        font-size: 0.98rem;
+        color: #0f172a;
+    }
+    @media (max-width: 576px) {
+        .policy-card {
+            padding: 1.5rem 1.25rem;
+        }
+        .policy-title {
+            font-size: 1.35rem;
+        }
+    }
+</style>
+</head>
+<body>
+    <%- include('../includes/navigation.ejs') %>
+
+    <main class="policy-page-wrapper">
+        <article class="policy-card">
+            <header class="policy-header">
+                <h1 class="policy-title"><%= page.title %></h1>
+            </header>
+
+            <div class="policy-content">
+                <%- page.content || '' %>
+            </div>
+
+            <% if (typeof isContactPage !== 'undefined' && isContactPage) { %>
+                <div class="contact-info-grid">
+                    <div class="contact-info-item">
+                        <span>Phone</span>
+                        <strong><%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.phone) ? siteSettings.phone : '01700000000' %></strong>
+                    </div>
+                    <div class="contact-info-item">
+                        <span>Email</span>
+                        <strong><%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.email) ? siteSettings.email : 'support@baangbd.com' %></strong>
+                    </div>
+                    <div class="contact-info-item">
+                        <span>Address</span>
+                        <strong><%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.address) ? siteSettings.address : 'Dhaka, Bangladesh' %></strong>
+                    </div>
+                </div>
+            <% } %>
+        </article>
+    </main>
+
+<%- include('../includes/end.ejs') %>
