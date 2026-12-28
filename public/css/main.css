@@ -734,3 +734,18 @@ main {
     gap: 0.5rem;
   }
 }
+
+/* Proportional scale-down for 13" / 14" laptop viewports */
+@media (min-width: 992px) and (max-width: 1440px) {
+  html {
+    font-size: 14px;
+  }
+
+  main,
+  .announce-container,
+  .header-container,
+  .nh-nav-list,
+  .footer-container {
+    max-width: 1180px;
+  }
+}
