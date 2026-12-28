@@ -127,7 +127,7 @@
                 <% const hasSubs = cat.subcategories && cat.subcategories.length > 0; %>
                 <li class="<%= hasSubs ? 'drawer-has-sub' : '' %>">
                     <div class="drawer-cat-row">
-                        <a href="/products?category=<%= encodeURIComponent(cat.name) %>" style="flex: 1;">
+                        <a href="/products?category=<%= encodeURIComponent(cat.name) %>" style="flex: 1;" <% if (hasSubs) { %>onclick="event.preventDefault(); toggleMobileSubmenu(this);"<% } %>>
                             <i class="fa-solid fa-layer-group"></i> <%= cat.name %>
                         </a>
                         <% if (hasSubs) { %>
@@ -138,6 +138,11 @@
                     </div>
                     <% if (hasSubs) { %>
                         <ul class="drawer-sub-list">
+                            <li>
+                                <a href="/products?category=<%= encodeURIComponent(cat.name) %>">
+                                    <i class="fa-solid fa-border-all"></i> All <%= cat.name %>
+                                </a>
+                            </li>
                             <% cat.subcategories.forEach(sub => { %>
                                 <li>
                                     <a href="/products?category=<%= encodeURIComponent(cat.name) %>&subcategory=<%= encodeURIComponent(sub.name) %>">
