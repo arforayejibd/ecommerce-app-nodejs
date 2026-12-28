@@ -405,7 +405,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Image URL</label>
-                            <input type="text" name="image" class="form-control" placeholder="https://domain.com/image.png">
+                            <div class="input-group">
+                                <input type="text" name="image" id="addCatImage" class="form-control" placeholder="https://domain.com/image.png" oninput="syncCatPreview('addCatImagePreview', this.value)">
+                                <button type="button" class="btn btn-outline-primary" onclick="openMediaPicker(url => { document.getElementById('addCatImage').value = url; syncCatPreview('addCatImagePreview', url); })"><i class="fe-image me-1"></i> Media Library</button>
+                            </div>
+                            <img id="addCatImagePreview" src="" alt="" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:8px; margin-top:8px; border:1px solid #e2e8f0;">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Display Order Priority</label>
@@ -444,7 +448,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Image URL</label>
-                            <input type="text" name="image" id="editCatImage" class="form-control">
+                            <div class="input-group">
+                                <input type="text" name="image" id="editCatImage" class="form-control" oninput="syncCatPreview('editCatImagePreview', this.value)">
+                                <button type="button" class="btn btn-outline-primary" onclick="openMediaPicker(url => { document.getElementById('editCatImage').value = url; syncCatPreview('editCatImagePreview', url); })"><i class="fe-image me-1"></i> Media Library</button>
+                            </div>
+                            <img id="editCatImagePreview" src="" alt="" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:8px; margin-top:8px; border:1px solid #e2e8f0;">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Display Order</label>
@@ -491,7 +499,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Image / Icon URL</label>
-                            <input type="text" name="image" class="form-control" placeholder="https://domain.com/subcat.png">
+                            <div class="input-group">
+                                <input type="text" name="image" id="addSubImage" class="form-control" placeholder="https://domain.com/subcat.png" oninput="syncCatPreview('addSubImagePreview', this.value)">
+                                <button type="button" class="btn btn-outline-primary" onclick="openMediaPicker(url => { document.getElementById('addSubImage').value = url; syncCatPreview('addSubImagePreview', url); })"><i class="fe-image me-1"></i> Media Library</button>
+                            </div>
+                            <img id="addSubImagePreview" src="" alt="" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:8px; margin-top:8px; border:1px solid #e2e8f0;">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status</label>
@@ -534,7 +546,11 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Image / Icon URL</label>
-                            <input type="text" name="image" id="editSubImage" class="form-control">
+                            <div class="input-group">
+                                <input type="text" name="image" id="editSubImage" class="form-control" oninput="syncCatPreview('editSubImagePreview', this.value)">
+                                <button type="button" class="btn btn-outline-primary" onclick="openMediaPicker(url => { document.getElementById('editSubImage').value = url; syncCatPreview('editSubImagePreview', url); })"><i class="fe-image me-1"></i> Media Library</button>
+                            </div>
+                            <img id="editSubImagePreview" src="" alt="" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:8px; margin-top:8px; border:1px solid #e2e8f0;">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Status</label>
@@ -569,7 +585,21 @@
             }
         }
 
+        function syncCatPreview(previewId, url) {
+            const img = document.getElementById(previewId);
+            if (!img) return;
+            if (url && url.trim()) {
+                img.src = url.trim();
+                img.style.display = 'inline-block';
+            } else {
+                img.src = '';
+                img.style.display = 'none';
+            }
+        }
+
         function openAddCatModal() {
+            document.getElementById('addCatImage').value = '';
+            syncCatPreview('addCatImagePreview', '');
             const modal = document.getElementById('addCatModal');
             modal.style.display = 'block';
             modal.classList.add('show');
@@ -578,7 +608,9 @@
         function openEditCatModalFromBtn(btn) {
             document.getElementById('editCatId').value = btn.getAttribute('data-id');
             document.getElementById('editCatName').value = btn.getAttribute('data-name');
-            document.getElementById('editCatImage').value = btn.getAttribute('data-image');
+            const catImg = btn.getAttribute('data-image') || '';
+            document.getElementById('editCatImage').value = catImg;
+            syncCatPreview('editCatImagePreview', catImg);
             document.getElementById('editCatOrder').value = btn.getAttribute('data-order') || 0;
             document.getElementById('editCatStatus').checked = btn.getAttribute('data-status') === '1';
             const modal = document.getElementById('editCatModal');
@@ -587,6 +619,8 @@
         }
 
         function openAddSubCatModal() {
+            document.getElementById('addSubImage').value = '';
+            syncCatPreview('addSubImagePreview', '');
             const modal = document.getElementById('addSubCatModal');
             modal.style.display = 'block';
             modal.classList.add('show');
@@ -596,7 +630,9 @@
             document.getElementById('editSubId').value = btn.getAttribute('data-id');
             document.getElementById('editSubName').value = btn.getAttribute('data-name');
             document.getElementById('editSubCategoryId').value = btn.getAttribute('data-categoryid');
-            document.getElementById('editSubImage').value = btn.getAttribute('data-image');
+            const subImg = btn.getAttribute('data-image') || '';
+            document.getElementById('editSubImage').value = subImg;
+            syncCatPreview('editSubImagePreview', subImg);
             document.getElementById('editSubStatus').checked = btn.getAttribute('data-status') === '1';
             const modal = document.getElementById('editSubCatModal');
             modal.style.display = 'block';
@@ -609,5 +645,6 @@
             modal.classList.remove('show');
         }
     </script>
+    <%- include('../includes/media-picker-modal.ejs') %>
 </body>
 </html>

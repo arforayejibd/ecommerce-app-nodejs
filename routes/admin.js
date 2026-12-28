@@ -53,10 +53,15 @@ router.post("/products/toggle-status", isAdmin, adminController.postToggleProduc
 router.get("/categories", isAdmin, adminController.getCategories);
 router.get("/categories/manage", isAdmin, adminController.getCategories);
 router.get("/subcategories/manage", isAdmin, adminController.getCategories);
-router.get("/childcategories/manage", isAdmin, adminController.getCategories);
-router.get("/brands/manage", isAdmin, adminController.getCategories);
-router.get("/color/manage", isAdmin, adminController.getCategories);
-router.get("/size/manage", isAdmin, adminController.getCategories);
+router.get("/childcategories/manage", isAdmin, adminController.getAttributePage);
+router.get("/brands/manage", isAdmin, adminController.getAttributePage);
+router.get("/color/manage", isAdmin, adminController.getAttributePage);
+router.get("/size/manage", isAdmin, adminController.getAttributePage);
+
+router.post("/attributes/:type/create", isAdmin, adminController.postCreateAttribute);
+router.post("/attributes/:type/edit", isAdmin, adminController.postEditAttribute);
+router.post("/attributes/:type/status", isAdmin, adminController.postToggleAttributeStatus);
+router.post("/attributes/:type/delete", isAdmin, adminController.postDeleteAttribute);
 
 router.post("/category/create", isAdmin, adminController.postCreateCategory);
 router.post("/category/edit", isAdmin, adminController.postEditCategory);

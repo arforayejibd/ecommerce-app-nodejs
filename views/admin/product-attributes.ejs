@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= cfg.title %> - <%= (typeof siteSettings !== 'undefined' && siteSettings && siteSettings.name) ? siteSettings.name : 'One Commerce' %> Admin</title>
+    <link rel="stylesheet" href="/backEnd/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/icons.min.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/app.min.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/sidebar-modern.css">
+    <link rel="stylesheet" href="/backEnd/assets/css/theme-dark.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        [data-theme="dark"] body {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .content-page {
+            margin-top: 85px !important;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+        .hero-banner-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            margin-bottom: 24px;
+        }
+        [data-theme="dark"] .hero-banner-card {
+            background: #1e293b;
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
+        }
+        .content-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+            margin-bottom: 24px;
+        }
+        [data-theme="dark"] .content-card {
+            background: #1e293b;
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .color-swatch {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            vertical-align: middle;
+        }
+        .attr-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+        .attr-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 1055;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .attr-modal-backdrop.open {
+            display: flex;
+        }
+        .attr-modal-box {
+            width: min(500px, 100%);
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+        [data-theme="dark"] .attr-modal-box {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="admin-body">
+    <%- include('../includes/admin-navigation.ejs') %>
+
+    <div class="content-page">
+        <div class="container-fluid p-0">
+            <div class="hero-banner-card d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                        <i class="<%= cfg.icon %> text-primary"></i>
+                        <span><%= cfg.title %> Management</span>
+                    </h4>
+                    <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                        Manage product <%= cfg.title.toLowerCase() %> (<%= items.length %> total)
+                    </p>
+                </div>
+                <button type="button" class="btn btn-primary" style="background: #fe5200; border-color: #fe5200;" onclick="openCreateModal()">
+                    <i class="fe-plus me-1"></i> Add <%= cfg.singular %>
+                </button>
+            </div>
+
+            <div class="content-card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">#</th>
+                                <% if (cfg.hasImage) { %><th style="width: 70px;">Image</th><% } %>
+                                <th>Name</th>
+                                <% if (cfg.hasParent) { %><th>Subcategory</th><% } %>
+                                <% if (cfg.hasColor) { %><th>Color</th><% } else if (cfg.hasCode) { %><th>Code</th><% } %>
+                                <th>Slug</th>
+                                <th>Status</th>
+                                <th style="width: 160px;" class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (items && items.length > 0) { %>
+                                <% items.forEach((item, idx) => { %>
+                                    <tr>
+                                        <td><%= idx + 1 %></td>
+                                        <% if (cfg.hasImage) { %>
+                                            <td>
+                                                <% if (item.image) { %>
+                                                    <img src="<%= item.image %>" alt="<%= item.name %>" class="attr-thumb">
+                                                <% } else { %>
+                                                    <div class="attr-thumb d-flex align-items-center justify-content-center text-muted">
+                                                        <i class="fe-image"></i>
+                                                    </div>
+                                                <% } %>
+                                            </td>
+                                        <% } %>
+                                        <td><strong><%= item.name %></strong></td>
+                                        <% if (cfg.hasParent) { %>
+                                            <td><span class="badge bg-soft-info text-info"><%= item.parentLabel %></span></td>
+                                        <% } %>
+                                        <% if (cfg.hasColor) { %>
+                                            <td>
+                                                <span class="color-swatch me-1" style="background: <%= item.code || '#000000' %>;"></span>
+                                                <code><%= item.code || '#000000' %></code>
+                                            </td>
+                                        <% } else if (cfg.hasCode) { %>
+                                            <td><code><%= item.code || '—' %></code></td>
+                                        <% } %>
+                                        <td><span class="text-muted"><%= item.slug %></span></td>
+                                        <td>
+                                            <form method="POST" action="/admin/attributes/<%= attrKey %>/status" style="display:inline;">
+                                                <input type="hidden" name="id" value="<%= item.id %>">
+                                                <button type="submit" class="btn btn-sm <%= item.status ? 'btn-success' : 'btn-secondary' %>" style="border-radius: 20px; padding: 2px 12px;">
+                                                    <%= item.status ? 'Active' : 'Inactive' %>
+                                                </button>
+                                            </form>
+                                        </td>
+                                        <td class="text-end">
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-info me-1"
+                                                data-id="<%= item.id %>"
+                                                data-name="<%= item.name %>"
+                                                data-parent-id="<%= item.parentId || '' %>"
+                                                data-code="<%= item.code || '' %>"
+                                                data-image="<%= item.image || '' %>"
+                                                data-status="<%= item.status ? 'true' : 'false' %>"
+                                                onclick="openEditModal(this)"
+                                            >
+                                                <i class="fe-edit"></i>
+                                            </button>
+                                            <form method="POST" action="/admin/attributes/<%= attrKey %>/delete" style="display:inline;" onsubmit="return confirm('Delete this <%= cfg.singular.toLowerCase() %>?');">
+                                                <input type="hidden" name="id" value="<%= item.id %>">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fe-trash-2"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="8" class="text-center text-muted py-4">
+                                        No <%= cfg.title.toLowerCase() %> found yet. Click <strong>Add <%= cfg.singular %></strong> to create one.
+                                    </td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="attrModal" class="attr-modal-backdrop">
+        <div class="attr-modal-box">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 id="attrModalTitle" class="mb-0 fw-bold">Add <%= cfg.singular %></h5>
+                <button type="button" class="btn-close" onclick="closeAttrModal()"></button>
+            </div>
+            <form id="attrForm" method="POST" action="/admin/attributes/<%= attrKey %>/create">
+                <input type="hidden" name="id" id="attrId">
+                <div class="mb-3">
+                    <label class="form-label"><%= cfg.singular %> Name *</label>
+                    <input type="text" name="name" id="attrName" class="form-control" placeholder="<%= cfg.placeholder %>" required>
+                </div>
+
+                <% if (cfg.hasParent) { %>
+                <div class="mb-3">
+                    <label class="form-label">Parent Subcategory</label>
+                    <select name="parentId" id="attrParentId" class="form-select">
+                        <option value="">-- Select Subcategory --</option>
+                        <% subcategories.forEach(sub => { %>
+                            <option value="<%= sub.id %>"><%= sub.category ? sub.category.name + ' → ' : '' %><%= sub.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <% } %>
+
+                <% if (cfg.hasImage) { %>
+                <div class="mb-3">
+                    <label class="form-label">Image URL</label>
+                    <div class="input-group">
+                        <input type="text" name="image" id="attrImage" class="form-control" placeholder="https://domain.com/image.png" oninput="syncAttrPreview(this.value)">
+                        <button type="button" class="btn btn-outline-primary" onclick="openMediaPicker(url => { document.getElementById('attrImage').value = url; syncAttrPreview(url); })">
+                            <i class="fe-image me-1"></i> Media Library
+                        </button>
+                    </div>
+                    <img id="attrImagePreview" src="" alt="" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:8px; margin-top:8px; border:1px solid #e2e8f0;">
+                </div>
+                <% } %>
+
+                <% if (cfg.hasColor) { %>
+                <div class="mb-3">
+                    <label class="form-label">Color Picker</label>
+                    <input type="color" name="code" id="attrCode" class="form-control form-control-color" value="#000000">
+                </div>
+                <% } else if (cfg.hasCode) { %>
+                <div class="mb-3">
+                    <label class="form-label">Short Code (Optional)</label>
+                    <input type="text" name="code" id="attrCode" class="form-control" placeholder="e.g. XL, M, 42">
+                </div>
+                <% } %>
+
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" name="status" id="attrStatus" checked>
+                    <label class="form-check-label" for="attrStatus">Active</label>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-light" onclick="closeAttrModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background: #fe5200; border-color: #fe5200;">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/backEnd/assets/js/vendor.min.js"></script>
+    <script src="/backEnd/assets/js/app.min.js"></script>
+    <script>
+        const attrKey = '<%= attrKey %>';
+        function syncAttrPreview(url) {
+            const img = document.getElementById('attrImagePreview');
+            if (!img) return;
+            if (url && url.trim()) {
+                img.src = url.trim();
+                img.style.display = 'inline-block';
+            } else {
+                img.src = '';
+                img.style.display = 'none';
+            }
+        }
+        function openCreateModal() {
+            document.getElementById('attrModalTitle').textContent = 'Add <%= cfg.singular %>';
+            document.getElementById('attrForm').action = '/admin/attributes/' + attrKey + '/create';
+            document.getElementById('attrId').value = '';
+            document.getElementById('attrName').value = '';
+            const pEl = document.getElementById('attrParentId');
+            if (pEl) pEl.value = '';
+            const imgEl = document.getElementById('attrImage');
+            if (imgEl) { imgEl.value = ''; syncAttrPreview(''); }
+            const cEl = document.getElementById('attrCode');
+            if (cEl) cEl.value = cEl.type === 'color' ? '#000000' : '';
+            document.getElementById('attrStatus').checked = true;
+            document.getElementById('attrModal').classList.add('open');
+        }
+        function openEditModal(btn) {
+            document.getElementById('attrModalTitle').textContent = 'Edit <%= cfg.singular %>';
+            document.getElementById('attrForm').action = '/admin/attributes/' + attrKey + '/edit';
+            document.getElementById('attrId').value = btn.dataset.id;
+            document.getElementById('attrName').value = btn.dataset.name || '';
+            const pEl = document.getElementById('attrParentId');
+            if (pEl) pEl.value = btn.dataset.parentId || '';
+            const imgEl = document.getElementById('attrImage');
+            if (imgEl) {
+                const imgUrl = btn.dataset.image || '';
+                imgEl.value = imgUrl;
+                syncAttrPreview(imgUrl);
+            }
+            const cEl = document.getElementById('attrCode');
+            if (cEl) cEl.value = btn.dataset.code || (cEl.type === 'color' ? '#000000' : '');
+            document.getElementById('attrStatus').checked = btn.dataset.status === 'true';
+            document.getElementById('attrModal').classList.add('open');
+        }
+        function closeAttrModal() {
+            document.getElementById('attrModal').classList.remove('open');
+        }
+        document.getElementById('attrModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAttrModal();
+        });
+    </script>
+    <%- include('../includes/media-picker-modal.ejs') %>
+</body>
+</html>

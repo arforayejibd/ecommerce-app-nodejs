@@ -8,6 +8,7 @@ const Setting = require("../models/setting");
 const Category = require("../models/category");
 const SubCategory = require("../models/subcategory");
 const Campaign = require("../models/campaign");
+const ProductAttribute = require("../models/product-attribute");
 const Sequelize = require('sequelize');
 
 exports.getLogin = (req, res, next) => {
@@ -1065,21 +1066,24 @@ exports.getCategories = async (req, res, next) => {
       };
     });
 
+    const defaultTab = req.path && req.path.includes('subcategories') ? 'subcategories' : 'categories';
+
     res.render("admin/categories", {
       pageTitle: "Category & Sub-Category Management",
       path: "/admin/categories",
       categories: categoriesData,
       subcategories: subcategoriesData,
-      activeTab: req.query.tab || 'categories'
+      activeTab: req.query.tab || defaultTab
     });
   } catch (err) {
     console.log("Error in getCategories: ", err);
+    const defaultTab = req.path && req.path.includes('subcategories') ? 'subcategories' : 'categories';
     res.render("admin/categories", {
       pageTitle: "Category & Sub-Category Management",
       path: "/admin/categories",
       categories: [],
       subcategories: [],
-      activeTab: req.query.tab || 'categories'
+      activeTab: req.query.tab || defaultTab
     });
   }
 };
@@ -1199,6 +1203,205 @@ exports.postDeleteSubCategory = async (req, res, next) => {
   } catch (err) {
     console.log("Error in postDeleteSubCategory:", err);
     res.redirect("/admin/categories?tab=subcategories");
+  }
+};
+
+// Shared Product Attribute Config (Childcategories, Brands, Colors, Sizes)
+const ATTRIBUTE_CONFIG = {
+  childcategories: {
+    type: "childcategory",
+    title: "Childcategories",
+    singular: "Childcategory",
+    route: "/admin/childcategories/manage",
+    icon: "fe-layers",
+    hasParent: true,
+    hasColor: false,
+    hasCode: false,
+    hasImage: true,
+    placeholder: "e.g. Gaming Laptops"
+  },
+  brands: {
+    type: "brand",
+    title: "Brands",
+    singular: "Brand",
+    route: "/admin/brands/manage",
+    icon: "fe-award",
+    hasParent: false,
+    hasColor: false,
+    hasCode: false,
+    hasImage: true,
+    placeholder: "e.g. Samsung, Apple"
+  },
+  colors: {
+    type: "color",
+    title: "Colors",
+    singular: "Color",
+    route: "/admin/color/manage",
+    icon: "fe-droplet",
+    hasParent: false,
+    hasColor: true,
+    hasCode: true,
+    placeholder: "e.g. Midnight Blue"
+  },
+  sizes: {
+    type: "size",
+    title: "Sizes",
+    singular: "Size",
+    route: "/admin/size/manage",
+    icon: "fe-maximize-2",
+    hasParent: false,
+    hasColor: false,
+    hasCode: true,
+    placeholder: "e.g. Extra Large"
+  }
+};
+
+const resolveAttributeConfig = (req) => {
+  const key = (req.params.type || '').toLowerCase();
+  if (ATTRIBUTE_CONFIG[key]) return { key, cfg: ATTRIBUTE_CONFIG[key] };
+  if (req.path.includes('childcategories')) return { key: 'childcategories', cfg: ATTRIBUTE_CONFIG.childcategories };
+  if (req.path.includes('brands')) return { key: 'brands', cfg: ATTRIBUTE_CONFIG.brands };
+  if (req.path.includes('color')) return { key: 'colors', cfg: ATTRIBUTE_CONFIG.colors };
+  if (req.path.includes('size')) return { key: 'sizes', cfg: ATTRIBUTE_CONFIG.sizes };
+  return null;
+};
+
+exports.getAttributePage = async (req, res, next) => {
+  const resolved = resolveAttributeConfig(req);
+  if (!resolved) return res.redirect("/admin/categories");
+  const { key, cfg } = resolved;
+
+  try {
+    await ProductAttribute.sync();
+    await sequelize.query("ALTER TABLE product_attributes ADD COLUMN image VARCHAR(255) NULL;").catch(() => {});
+    const items = await ProductAttribute.findAll({
+      where: { type: cfg.type },
+      order: [['id', 'DESC']]
+    });
+
+    const subcategories = cfg.hasParent
+      ? await SubCategory.findAll({ include: [{ model: Category, required: false }], order: [['name', 'ASC']] }).catch(() => [])
+      : [];
+
+    const subMap = {};
+    subcategories.forEach(s => {
+      subMap[s.id] = s.category ? `${s.category.name} → ${s.name}` : s.name;
+    });
+
+    const formattedItems = items.map(item => {
+      const plain = typeof item.get === 'function' ? item.get({ plain: true }) : item;
+      return {
+        ...plain,
+        parentLabel: plain.parentId ? (subMap[plain.parentId] || '—') : '—'
+      };
+    });
+
+    res.render("admin/product-attributes", {
+      pageTitle: `${cfg.title} Management`,
+      path: cfg.route,
+      attrKey: key,
+      cfg,
+      items: formattedItems,
+      subcategories
+    });
+  } catch (err) {
+    console.log("Error in getAttributePage:", err);
+    res.render("admin/product-attributes", {
+      pageTitle: `${cfg.title} Management`,
+      path: cfg.route,
+      attrKey: key,
+      cfg,
+      items: [],
+      subcategories: []
+    });
+  }
+};
+
+exports.postCreateAttribute = async (req, res, next) => {
+  const resolved = resolveAttributeConfig(req);
+  if (!resolved) return res.redirect("/admin/categories");
+  const { cfg } = resolved;
+
+  try {
+    await ProductAttribute.sync();
+    await sequelize.query("ALTER TABLE product_attributes ADD COLUMN image VARCHAR(255) NULL;").catch(() => {});
+    const { name, parentId, code, image, status } = req.body;
+    const cleanName = (name || '').trim();
+    if (cleanName) {
+      const slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') || `${cfg.type}-${Date.now()}`;
+      await ProductAttribute.create({
+        type: cfg.type,
+        name: cleanName,
+        slug,
+        parentId: cfg.hasParent && parentId ? parseInt(parentId, 10) : null,
+        code: cfg.hasCode ? (code || (cfg.hasColor ? '#000000' : '')).trim() : null,
+        image: cfg.hasImage && image ? image.trim() : null,
+        status: status === 'on' || status === '1' || status === 'true' || status === undefined
+      });
+    }
+    res.redirect(cfg.route);
+  } catch (err) {
+    console.log("Error in postCreateAttribute:", err);
+    res.redirect(cfg.route);
+  }
+};
+
+exports.postEditAttribute = async (req, res, next) => {
+  const resolved = resolveAttributeConfig(req);
+  if (!resolved) return res.redirect("/admin/categories");
+  const { cfg } = resolved;
+
+  try {
+    const { id, name, parentId, code, image, status } = req.body;
+    const item = await ProductAttribute.findByPk(id);
+    if (item && item.type === cfg.type) {
+      const cleanName = (name || '').trim();
+      if (cleanName) {
+        item.name = cleanName;
+        item.slug = cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '') || item.slug;
+      }
+      if (cfg.hasParent) item.parentId = parentId ? parseInt(parentId, 10) : null;
+      if (cfg.hasCode) item.code = (code || '').trim();
+      if (cfg.hasImage) item.image = image ? image.trim() : null;
+      item.status = status === 'on' || status === '1' || status === 'true';
+      await item.save();
+    }
+    res.redirect(cfg.route);
+  } catch (err) {
+    console.log("Error in postEditAttribute:", err);
+    res.redirect(cfg.route);
+  }
+};
+
+exports.postToggleAttributeStatus = async (req, res, next) => {
+  const resolved = resolveAttributeConfig(req);
+  if (!resolved) return res.redirect("/admin/categories");
+  const { cfg } = resolved;
+
+  try {
+    const item = await ProductAttribute.findByPk(req.body.id);
+    if (item && item.type === cfg.type) {
+      item.status = !item.status;
+      await item.save();
+    }
+    res.redirect(cfg.route);
+  } catch (err) {
+    console.log("Error in postToggleAttributeStatus:", err);
+    res.redirect(cfg.route);
+  }
+};
+
+exports.postDeleteAttribute = async (req, res, next) => {
+  const resolved = resolveAttributeConfig(req);
+  if (!resolved) return res.redirect("/admin/categories");
+  const { cfg } = resolved;
+
+  try {
+    await ProductAttribute.destroy({ where: { id: req.body.id, type: cfg.type } });
+    res.redirect(cfg.route);
+  } catch (err) {
+    console.log("Error in postDeleteAttribute:", err);
+    res.redirect(cfg.route);
   }
 };
 

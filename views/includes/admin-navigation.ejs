@@ -538,23 +538,24 @@
           </div>
         </li>
 
-        <li class="has-submenu <%= path === '/admin/product-list' || path === '/admin/add-product' || path === '/admin/categories' ? 'open' : '' %>">
+        <% const isProductsSection = ['/admin/product-list', '/admin/add-product', '/admin/categories', '/admin/subcategories/manage', '/admin/childcategories/manage', '/admin/brands/manage', '/admin/color/manage', '/admin/size/manage', '/admin/products/price-edit'].includes(path); %>
+        <li class="has-submenu <%= isProductsSection ? 'open' : '' %>">
           <a href="javascript:void(0);" class="sidebar-link" onclick="toggleSubmenu(this)">
             <div class="menu-icon-box bg-info-soft text-info"><i class="fe-box"></i></div>
             <span class="menu-text">Products</span>
             <i class="fe-chevron-right menu-arrow"></i>
           </a>
-          <div class="collapse <%= path === '/admin/product-list' || path === '/admin/add-product' || path === '/admin/categories' ? 'show' : '' %>">
+          <div class="collapse <%= isProductsSection ? 'show' : '' %>">
             <ul class="nav-second-level">
-              <li><a href="/admin/product-list" class="sidebar-link"><span>Manage Products</span></a></li>
-              <li><a href="/admin/add-product" class="sidebar-link"><span>Add Product</span></a></li>
-              <li><a href="/admin/categories" class="sidebar-link"><span>Categories</span></a></li>
-              <li><a href="/admin/categories" class="sidebar-link"><span>Subcategories</span></a></li>
-              <li><a href="/admin/categories" class="sidebar-link"><span>Childcategories</span></a></li>
-              <li><a href="/admin/categories" class="sidebar-link"><span>Brands</span></a></li>
-              <li><a href="/admin/categories" class="sidebar-link"><span>Colors</span></a></li>
-              <li><a href="/admin/categories" class="sidebar-link"><span>Sizes</span></a></li>
-              <li><a href="/admin/products/price-edit" class="sidebar-link"><span>Quick Price Edit</span></a></li>
+              <li><a href="/admin/product-list" class="sidebar-link <%= path === '/admin/product-list' ? 'active' : '' %>"><span>Manage Products</span></a></li>
+              <li><a href="/admin/add-product" class="sidebar-link <%= path === '/admin/add-product' ? 'active' : '' %>"><span>Add Product</span></a></li>
+              <li><a href="/admin/categories" class="sidebar-link <%= path === '/admin/categories' ? 'active' : '' %>"><span>Categories</span></a></li>
+              <li><a href="/admin/categories?tab=subcategories" class="sidebar-link"><span>Subcategories</span></a></li>
+              <li><a href="/admin/childcategories/manage" class="sidebar-link <%= path === '/admin/childcategories/manage' ? 'active' : '' %>"><span>Childcategories</span></a></li>
+              <li><a href="/admin/brands/manage" class="sidebar-link <%= path === '/admin/brands/manage' ? 'active' : '' %>"><span>Brands</span></a></li>
+              <li><a href="/admin/color/manage" class="sidebar-link <%= path === '/admin/color/manage' ? 'active' : '' %>"><span>Colors</span></a></li>
+              <li><a href="/admin/size/manage" class="sidebar-link <%= path === '/admin/size/manage' ? 'active' : '' %>"><span>Sizes</span></a></li>
+              <li><a href="/admin/products/price-edit" class="sidebar-link <%= path === '/admin/products/price-edit' ? 'active' : '' %>"><span>Quick Price Edit</span></a></li>
             </ul>
         </li>
 
