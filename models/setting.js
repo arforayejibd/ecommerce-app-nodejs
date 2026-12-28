@@ -67,6 +67,26 @@ const Setting = sequelize.define('setting', {
   language: {
     type: Sequelize.STRING,
     defaultValue: "bn"
+  },
+  facebook: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  instagram: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  youtube: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  email: {
+    type: Sequelize.STRING,
+    allowNull: true
+  },
+  address: {
+    type: Sequelize.STRING(500),
+    allowNull: true
   }
 });
 

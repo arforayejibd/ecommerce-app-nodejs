@@ -1672,6 +1672,11 @@ exports.postSettings = async (req, res, next) => {
       setting.meta_description = req.body.meta_description || setting.meta_description;
       setting.meta_keyword = req.body.meta_keyword || setting.meta_keyword;
       setting.language = req.body.language || setting.language || 'bn';
+      if (req.body.facebook !== undefined) setting.facebook = req.body.facebook.trim();
+      if (req.body.instagram !== undefined) setting.instagram = req.body.instagram.trim();
+      if (req.body.youtube !== undefined) setting.youtube = req.body.youtube.trim();
+      if (req.body.email !== undefined) setting.email = req.body.email.trim();
+      if (req.body.address !== undefined) setting.address = req.body.address.trim();
 
       await setting.save();
     }

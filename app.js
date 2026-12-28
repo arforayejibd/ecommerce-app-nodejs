@@ -292,6 +292,11 @@ sequelize
     sequelize.query("ALTER TABLE products ADD COLUMN images TEXT NULL;").catch(e => {});
     sequelize.query("ALTER TABLE products ADD COLUMN deliveryNote VARCHAR(500) NULL;").catch(e => {});
     sequelize.query("ALTER TABLE settings ADD COLUMN language VARCHAR(20) DEFAULT 'bn';").catch(e => {});
+    sequelize.query("ALTER TABLE settings ADD COLUMN facebook VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE settings ADD COLUMN instagram VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE settings ADD COLUMN youtube VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE settings ADD COLUMN email VARCHAR(255) NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE settings ADD COLUMN address VARCHAR(500) NULL;").catch(e => {});
     sequelize.query("ALTER TABLE order_items ADD COLUMN price DOUBLE NULL;").catch(e => {});
     sequelize.query("ALTER TABLE orderItems ADD COLUMN price DOUBLE NULL;").catch(e => {});
     sequelize.query("ALTER TABLE orders ADD COLUMN userId INT NULL;").catch(e => {});
