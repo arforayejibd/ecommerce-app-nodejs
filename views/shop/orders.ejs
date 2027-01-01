@@ -412,6 +412,12 @@
             <% 
                 const orderObj = orders[0];
                 const pIds = (orderObj.products || []).map(p => (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id));
+                const pNames = (orderObj.products || []).map(p => p.title).filter(Boolean).join(', ');
+                const pContents = (orderObj.products || []).map(p => ({
+                    id: (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id),
+                    quantity: p.orderItem ? p.orderItem.quantity : 1,
+                    item_price: p.price || 0
+                }));
             %>
             if (typeof window.trackFbq === 'function') {
                 var purchaseEventId = 'order_<%= orderObj.id %>';
@@ -419,7 +425,9 @@
                 if (!window.sessionStorage || !sessionStorage.getItem(purchaseKey)) {
                     window.trackFbq('Purchase', {
                         content_type: 'product',
+                        content_name: <%- JSON.stringify(pNames) %>,
                         content_ids: <%- JSON.stringify(pIds) %>,
+                        contents: <%- JSON.stringify(pContents) %>,
                         value: <%= orderObj.totalAmount || 0 %>,
                         currency: 'BDT',
                         num_items: <%= pIds.length %>,

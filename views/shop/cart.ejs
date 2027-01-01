@@ -730,18 +730,25 @@
             <% 
               let totalCartVal = 0;
               const cartProdIds = [];
+              const cartProdNames = [];
+              const cartContents = [];
               if (typeof products !== 'undefined' && products && products.length > 0) {
                 products.forEach(p => {
                   const qty = p.cartItem ? p.cartItem.quantity : 1;
+                  const code = (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id);
                   totalCartVal += (p.price || 0) * qty;
-                  cartProdIds.push((p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id));
+                  cartProdIds.push(code);
+                  if (p.title) cartProdNames.push(p.title);
+                  cartContents.push({ id: code, quantity: qty, item_price: p.price || 0 });
                 });
               }
             %>
             if (typeof window.trackFbq === 'function') {
                 window.trackFbq('InitiateCheckout', {
                     content_type: 'product',
+                    content_name: <%- JSON.stringify(cartProdNames.join(', ')) %>,
                     content_ids: <%- JSON.stringify(cartProdIds) %>,
+                    contents: <%- JSON.stringify(cartContents) %>,
                     value: <%= totalCartVal %>,
                     currency: 'BDT',
                     num_items: <%= cartProdIds.length %>

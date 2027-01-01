@@ -879,7 +879,13 @@ exports.postOrder = async (req, res, next) => {
       eventId: "order_" + order.id,
       customData: {
         content_type: "product",
+        content_name: products.map(p => p.title).filter(Boolean).join(", "),
         content_ids: products.map(p => (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id)),
+        contents: products.map(p => ({
+          id: (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id),
+          quantity: p.cartItem ? p.cartItem.quantity : 1,
+          item_price: p.price || 0
+        })),
         value: totals.totalAmount || 0,
         currency: "BDT",
         num_items: products.reduce((sum, p) => sum + (p.cartItem ? p.cartItem.quantity : 1), 0),
