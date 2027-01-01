@@ -585,7 +585,7 @@
             </div>
 
             <div>
-                <span class="code-pill-tag">Product Code : <strong>P04<%= product.id %></strong></span>
+                <span class="code-pill-tag">Product Code : <strong><%= (product.sku && product.sku.trim()) ? product.sku : ('P04' + product.id) %></strong></span>
                 <% if (product.isFreeDelivery) { %>
                     <span class="code-pill-tag" style="background:#d1fae5; color:#047857; border:1px solid #6ee7b7;"><i class="fa-solid fa-truck-fast"></i> <strong><%= typeof __ !== 'undefined' ? __('Free Delivery') : 'Free Delivery' %></strong></span>
                 <% } %>

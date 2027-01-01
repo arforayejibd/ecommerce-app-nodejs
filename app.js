@@ -332,6 +332,7 @@ sequelize
     sequelize.query("ALTER TABLE products ADD COLUMN brand VARCHAR(255) NULL;").catch(e => {});
     sequelize.query("ALTER TABLE products ADD COLUMN colors TEXT NULL;").catch(e => {});
     sequelize.query("ALTER TABLE products ADD COLUMN sizes TEXT NULL;").catch(e => {});
+    sequelize.query("ALTER TABLE products ADD COLUMN sku VARCHAR(100) NULL;").catch(e => {});
     sequelize.query("ALTER TABLE settings ADD COLUMN language VARCHAR(20) DEFAULT 'bn';").catch(e => {});
     sequelize.query("ALTER TABLE settings ADD COLUMN facebook VARCHAR(255) NULL;").catch(e => {});
     sequelize.query("ALTER TABLE settings ADD COLUMN instagram VARCHAR(255) NULL;").catch(e => {});

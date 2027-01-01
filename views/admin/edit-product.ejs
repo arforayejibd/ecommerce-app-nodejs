@@ -335,24 +335,14 @@
 
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
                                 <div class="form-group">
-                                    <label class="form-label">Video Embed URL (YouTube)</label>
-                                    <input type="text" name="videoUrl" class="form-control-custom" placeholder="https://www.youtube.com/embed/xyz">
+                                    <label class="form-label">Product Code / SKU</label>
+                                    <input type="text" name="sku" class="form-control-custom" value="<%= editing && product.sku ? product.sku : '' %>" placeholder="e.g. P0410 or BTF-RING-01">
+                                    <small style="display: block; margin-top: 0.25rem; font-size: 0.74rem; color: #64748b;">Leave blank for auto code (P04&lt;ID&gt;)</small>
                                 </div>
 
                                 <div class="form-group">
-                                    <label class="form-label">Size Options</label>
-                                    <select name="sizes" class="form-control-custom">
-                                        <option value="Free Size" selected>Free Size</option>
-                                        <option value="S, M, L, XL">S, M, L, XL</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group" style="grid-column: span 2;">
-                                    <label class="form-label">Color Options</label>
-                                    <select name="colors" class="form-control-custom">
-                                        <option value="Golden, Silver" selected>Golden, Silver</option>
-                                        <option value="Rose Gold">Rose Gold</option>
-                                    </select>
+                                    <label class="form-label">Video Embed URL (YouTube)</label>
+                                    <input type="text" name="videoUrl" class="form-control-custom" placeholder="https://www.youtube.com/embed/xyz">
                                 </div>
                             </div>
                         </div>

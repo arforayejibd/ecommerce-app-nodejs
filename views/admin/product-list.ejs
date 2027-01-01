@@ -549,7 +549,7 @@
                                                     <a href="/admin/edit-product/<%= product.id %>" style="color: #0f172a; font-weight: 700; text-decoration: none; font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35;" title="<%= product.title || 'Product' %>">
                                                         <%= product.title || 'Untitled Product' %>
                                                     </a>
-                                                    <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 600; margin-top: 0.2rem; display: block;">SKU: #PRD-<%= product.id %></span>
+                                                    <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 600; margin-top: 0.2rem; display: block;">SKU: <%= (product.sku && product.sku.trim()) ? product.sku : ('#PRD-' + product.id) %></span>
                                                 </div>
                                             </div>
                                         </td>

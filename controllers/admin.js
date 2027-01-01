@@ -2450,8 +2450,9 @@ exports.postAddProduct = async (req, res, next) => {
     const subCategory = req.body.subcategory || req.body.subCategory || null;
     const childCategory = req.body.childCategory ? req.body.childCategory.trim() : null;
     const brand = req.body.brand ? req.body.brand.trim() : null;
-    const colorsStr = JSON.stringify(parseAttrArray(req.body['colors[]'] || req.body.colors));
-    const sizesStr = JSON.stringify(parseAttrArray(req.body['sizes[]'] || req.body.sizes));
+    const colorsStr = JSON.stringify(parseAttrArray(req.body['colors[]']));
+    const sizesStr = JSON.stringify(parseAttrArray(req.body['sizes[]']));
+    const sku = req.body.sku ? req.body.sku.trim() : null;
     const isHotDeal = req.body.isHotDeal === "true" || req.body.isHotDeal === true || req.body.isHotDeal === "on";
     const isFreeDelivery = req.body.isFreeDelivery === "true" || req.body.isFreeDelivery === true || req.body.isFreeDelivery === "on";
     const deliveryNote = req.body.deliveryNote ? req.body.deliveryNote.trim() : null;
@@ -2479,7 +2480,7 @@ exports.postAddProduct = async (req, res, next) => {
     try {
       if (adminUser && typeof adminUser.createProduct === 'function') {
         createdProduct = await adminUser.createProduct({
-          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, childCategory, brand, colors: colorsStr, sizes: sizesStr, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
+          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, childCategory, brand, colors: colorsStr, sizes: sizesStr, sku, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
         });
       }
     } catch (e1) {
@@ -2490,7 +2491,7 @@ exports.postAddProduct = async (req, res, next) => {
     if (!createdProduct) {
       try {
         createdProduct = await Product.create({
-          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, childCategory, brand, colors: colorsStr, sizes: sizesStr, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
+          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, childCategory, brand, colors: colorsStr, sizes: sizesStr, sku, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
         });
       } catch (e2) {
         console.log("postAddProduct Attempt 2 failed:", e2.message);
@@ -2596,8 +2597,9 @@ exports.postEditProduct = async (req, res, next) => {
       const subCategory = req.body.subcategory || req.body.subCategory || product.subCategory || null;
       const childCategory = req.body.childCategory !== undefined ? (req.body.childCategory.trim() || null) : product.childCategory;
       const brand = req.body.brand !== undefined ? (req.body.brand.trim() || null) : product.brand;
-      const colorsStr = JSON.stringify(parseAttrArray(req.body['colors[]'] || req.body.colors));
-      const sizesStr = JSON.stringify(parseAttrArray(req.body['sizes[]'] || req.body.sizes));
+      const colorsStr = JSON.stringify(parseAttrArray(req.body['colors[]']));
+      const sizesStr = JSON.stringify(parseAttrArray(req.body['sizes[]']));
+      const sku = req.body.sku !== undefined ? (req.body.sku.trim() || null) : product.sku;
       const isFreeDelivery = req.body.isFreeDelivery === "true" || req.body.isFreeDelivery === true || req.body.isFreeDelivery === "on";
       const deliveryNote = req.body.deliveryNote !== undefined ? (req.body.deliveryNote.trim() || null) : product.deliveryNote;
       const stockVal = req.body.stock !== undefined && req.body.stock !== '' ? parseInt(req.body.stock) : (product.stock !== undefined && product.stock !== null ? product.stock : 50);
@@ -2631,6 +2633,7 @@ exports.postEditProduct = async (req, res, next) => {
         brand: brand,
         colors: colorsStr,
         sizes: sizesStr,
+        sku: sku,
         isHotDeal: req.body.isHotDeal === "true" || req.body.isHotDeal === true || req.body.isHotDeal === "on",
         isFreeDelivery: isFreeDelivery,
         deliveryNote: deliveryNote,
