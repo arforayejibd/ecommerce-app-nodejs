@@ -2255,8 +2255,13 @@ exports.getPixelManager = (req, res, next) => {
 };
 
 exports.postPixelManagerUpdate = (req, res, next) => {
-  const { code, token, status } = req.body;
-  const newConfig = { code: code ? code.trim() : '', token: token ? token.trim() : '', status: status === 'on' || status === '1' || status === true };
+  const { code, token, test_event_code, status } = req.body;
+  const newConfig = {
+    code: code ? code.trim() : '',
+    token: token ? token.trim() : '',
+    test_event_code: test_event_code ? test_event_code.trim() : '',
+    status: status === 'on' || status === '1' || status === true
+  };
   savePixelConfig(newConfig);
   res.redirect('/admin/pixels/manage');
 };

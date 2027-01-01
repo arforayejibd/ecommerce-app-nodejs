@@ -144,6 +144,12 @@
                             <input type="text" class="form-control" name="token" value="<%= pixel ? pixel.token : 'EAAC...' %>" placeholder="EAA...">
                             <span class="font-12 text-muted mt-1 d-block">Server-side Conversions API token for tracking accuracy.</span>
                         </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Test Event Code (Optional — for Meta Test Events)</label>
+                            <input type="text" class="form-control" name="test_event_code" value="<%= (pixel && pixel.test_event_code) ? pixel.test_event_code : '' %>" placeholder="e.g. TEST45357">
+                            <span class="font-12 text-muted mt-1 d-block">Paste the code from Meta Events Manager &rarr; Test Events while testing; leave blank in production.</span>
+                        </div>
                     </div>
 
                     <div class="p-3 border rounded-3 bg-light d-flex align-items-center justify-content-between mb-4">
