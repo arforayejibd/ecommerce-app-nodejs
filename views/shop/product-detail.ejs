@@ -622,7 +622,7 @@
                 </div>
             <% } %>
 
-            <form action="/cart" method="POST" data-prod-id="<%= product.id %>" data-prod-title="<%= product.title %>" data-prod-price="<%= product.price %>">
+            <form action="/cart" method="POST" data-prod-id="<%= product.id %>" data-prod-sku="<%= (product.sku && product.sku.trim()) ? product.sku.trim() : ('P04' + product.id) %>" data-prod-title="<%= product.title %>" data-prod-price="<%= product.price %>">
                 <input type="hidden" name="productId" value="<%= product.id %>">
 
                 <div class="qty-counter-row">
@@ -725,7 +725,7 @@
                         </div>
                     </div>
                     <div class="pro_btn">
-                        <form action="/cart" method="POST">
+                        <form action="/cart" method="POST" data-prod-id="<%= prod.id %>" data-prod-sku="<%= (prod.sku && prod.sku.trim()) ? prod.sku.trim() : ('P04' + prod.id) %>" data-prod-title="<%= prod.title %>" data-prod-price="<%= prod.price %>">
                             <input type="hidden" name="productId" value="<%= prod.id %>">
                             <button type="submit">🛒 <%= typeof __ !== 'undefined' ? __('Order Now') : 'Order Now' %></button>
                         </form>
@@ -742,7 +742,7 @@
             <span class="sticky-price-label"><%= typeof __ !== 'undefined' ? __('Total') : 'Price' %></span>
             <span class="sticky-price-val">৳ <%= product.price %></span>
         </div>
-        <form action="/cart" method="POST" style="flex:1; display:flex;">
+        <form action="/cart" method="POST" style="flex:1; display:flex;" data-prod-id="<%= product.id %>" data-prod-sku="<%= (product.sku && product.sku.trim()) ? product.sku.trim() : ('P04' + product.id) %>" data-prod-title="<%= product.title %>" data-prod-price="<%= product.price %>">
             <input type="hidden" name="productId" value="<%= product.id %>">
             <input type="hidden" name="quantity" value="1">
             <button type="submit" name="action" value="order_now" class="sticky-order-btn">
@@ -815,7 +815,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (typeof window.trackFbq === 'function') {
         window.trackFbq('ViewContent', {
             content_name: <%- JSON.stringify(product.title) %>,
-            content_ids: ['<%- product.id %>'],
+            content_ids: [<%- JSON.stringify((product.sku && product.sku.trim()) ? product.sku.trim() : ('P04' + product.id)) %>],
             content_type: 'product',
             value: <%= product.price || 0 %>,
             currency: 'BDT'
@@ -832,7 +832,7 @@ function handleAddToCart(e, prodId) {
     if (typeof window.trackFbq === 'function') {
         window.trackFbq('AddToCart', {
             content_name: <%- JSON.stringify(product.title) %>,
-            content_ids: [String(prodId)],
+            content_ids: [<%- JSON.stringify((product.sku && product.sku.trim()) ? product.sku.trim() : ('P04' + product.id)) %>],
             content_type: 'product',
             value: (<%= product.price || 0 %>) * (parseInt(qty) || 1),
             currency: 'BDT'

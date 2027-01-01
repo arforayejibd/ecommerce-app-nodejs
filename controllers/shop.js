@@ -236,7 +236,7 @@ exports.getProduct = async (req, res, next) => {
       eventId: viewContentEventId,
       customData: {
         content_name: prodObj.title,
-        content_ids: [String(prodObj.id)],
+        content_ids: [(prodObj.sku && prodObj.sku.trim()) ? prodObj.sku.trim() : ('P04' + prodObj.id)],
         content_type: "product",
         value: prodObj.price || 0,
         currency: "BDT"
@@ -879,7 +879,7 @@ exports.postOrder = async (req, res, next) => {
       eventId: "order_" + order.id,
       customData: {
         content_type: "product",
-        content_ids: products.map(p => String(p.id)),
+        content_ids: products.map(p => (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id)),
         value: totals.totalAmount || 0,
         currency: "BDT",
         num_items: products.reduce((sum, p) => sum + (p.cartItem ? p.cartItem.quantity : 1), 0),

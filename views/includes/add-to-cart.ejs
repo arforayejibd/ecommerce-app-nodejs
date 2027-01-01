@@ -1,4 +1,4 @@
-<form action="/cart" method="POST" style="width: 100%;" data-prod-id="<%= product.id %>" data-prod-title="<%= product.title %>" data-prod-price="<%= product.price %>">
+<form action="/cart" method="POST" style="width: 100%;" data-prod-id="<%= product.id %>" data-prod-sku="<%= (product.sku && product.sku.trim()) ? product.sku.trim() : ('P04' + product.id) %>" data-prod-title="<%= product.title %>" data-prod-price="<%= product.price %>">
     <input type="hidden" name="productId" value="<%= product.id %>">
     <button class="btn btn-primary" type="submit">
         <span>🛒 <%= typeof __ !== 'undefined' ? __('Add to Cart') : 'Add to Cart' %></span>

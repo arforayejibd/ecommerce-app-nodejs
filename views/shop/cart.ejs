@@ -734,7 +734,7 @@
                 products.forEach(p => {
                   const qty = p.cartItem ? p.cartItem.quantity : 1;
                   totalCartVal += (p.price || 0) * qty;
-                  cartProdIds.push(String(p.id));
+                  cartProdIds.push((p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id));
                 });
               }
             %>

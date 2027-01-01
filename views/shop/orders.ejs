@@ -411,7 +411,7 @@
         <% if (orders && orders.length > 0 && orders[0]) { %>
             <% 
                 const orderObj = orders[0];
-                const pIds = (orderObj.products || []).map(p => String(p.id));
+                const pIds = (orderObj.products || []).map(p => (p.sku && p.sku.trim()) ? p.sku.trim() : ('P04' + p.id));
             %>
             if (typeof window.trackFbq === 'function') {
                 var purchaseEventId = 'order_<%= orderObj.id %>';
