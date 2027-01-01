@@ -789,7 +789,7 @@ document.addEventListener('DOMContentLoaded', function() {
             content_type: 'product',
             value: <%= product.price || 0 %>,
             currency: 'BDT'
-        });
+        }, '<%= typeof viewContentEventId !== "undefined" ? viewContentEventId : "" %>', { skipServerRelay: true });
     }
 });
 

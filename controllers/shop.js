@@ -227,11 +227,28 @@ exports.getProduct = async (req, res, next) => {
       console.log("Fallback related products failed:", e.message);
     }
 
+    const { generateEventId, sendCapiEvent } = require("../util/meta-capi");
+    const viewContentEventId = generateEventId("vc");
+    sendCapiEvent({
+      req,
+      pixelConfig: res.locals.pixelConfig,
+      eventName: "ViewContent",
+      eventId: viewContentEventId,
+      customData: {
+        content_name: prodObj.title,
+        content_ids: [String(prodObj.id)],
+        content_type: "product",
+        value: prodObj.price || 0,
+        currency: "BDT"
+      }
+    });
+
     res.render("shop/product-detail", {
       product: prodObj,
       pageTitle: product.title,
       path: "/products",
-      relatedProducts: relatedProducts.slice(0, 4)
+      relatedProducts: relatedProducts.slice(0, 4),
+      viewContentEventId
     });
   } catch (error) {
     console.log(ERROR_PREFIX + "getProduct: ", error);
@@ -852,6 +869,28 @@ exports.postOrder = async (req, res, next) => {
       req.session.orderIds.push(order.id);
       if (typeof req.session.save === 'function') req.session.save(() => {});
     }
+
+    // Server-side Meta CAPI Purchase Event (Deduplicates with browser eventID = 'order_' + order.id)
+    const { sendCapiEvent } = require("../util/meta-capi");
+    sendCapiEvent({
+      req,
+      pixelConfig: res.locals.pixelConfig,
+      eventName: "Purchase",
+      eventId: "order_" + order.id,
+      customData: {
+        content_type: "product",
+        content_ids: products.map(p => String(p.id)),
+        value: totals.totalAmount || 0,
+        currency: "BDT",
+        num_items: products.reduce((sum, p) => sum + (p.cartItem ? p.cartItem.quantity : 1), 0),
+        order_id: order.invoiceId || ("INV-" + order.id)
+      },
+      userData: {
+        phone: normalizedPhone || phone,
+        name: orderData.name,
+        city: area
+      }
+    });
 
     return res.redirect('/orders-success?orderId=' + order.id);
 

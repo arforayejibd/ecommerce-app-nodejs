@@ -15,6 +15,7 @@ const SubCategory = require("./models/subcategory");
 const Campaign = require("./models/campaign");
 const ProductAttribute = require("./models/product-attribute");
 const Page = require("./models/page");
+const { generateEventId, sendCapiEvent } = require("./util/meta-capi");
 
 const compression = require('compression');
 const morgan = require('morgan');
@@ -174,6 +175,25 @@ app.use((req, res, next) => {
       res.locals.gtmConfig = adminController.loadGtmConfig();
       res.locals.pixelConfig = adminController.loadPixelConfig();
 
+      // Meta Pixel + CAPI PageView Event ID for Browser/Server Deduplication
+      const isStorefrontPageGet =
+        req.method === 'GET' &&
+        !req.path.startsWith('/admin') &&
+        !req.path.startsWith('/api/') &&
+        !/\.(css|js|png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf|eot|map)$/i.test(req.path);
+      if (isStorefrontPageGet) {
+        const pvEventId = generateEventId('pv');
+        res.locals.fbPageViewEventId = pvEventId;
+        sendCapiEvent({
+          req,
+          pixelConfig: res.locals.pixelConfig,
+          eventName: 'PageView',
+          eventId: pvEventId
+        });
+      } else {
+        res.locals.fbPageViewEventId = '';
+      }
+
       // Fetch dynamic categories safely with fallback
       try {
         const categories = await Category.findAll({
@@ -234,6 +254,23 @@ app.use((req, res, next) => {
       }
     }
   })();
+});
+
+app.post("/api/meta-capi", (req, res) => {
+  const { eventName, eventId, customData, eventSourceUrl } = req.body || {};
+  const allowed = new Set(["AddToCart", "InitiateCheckout", "ViewContent", "Lead"]);
+  if (!eventName || !allowed.has(eventName)) {
+    return res.status(400).json({ ok: false });
+  }
+  sendCapiEvent({
+    req,
+    pixelConfig: res.locals.pixelConfig,
+    eventName,
+    eventId: eventId || generateEventId(eventName.toLowerCase()),
+    customData: customData && typeof customData === "object" ? customData : {},
+    eventSourceUrl
+  });
+  return res.json({ ok: true });
 });
 
 app.use("/admin", adminRoutes);
