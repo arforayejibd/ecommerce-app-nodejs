@@ -592,6 +592,36 @@
             </div>
 
             <!-- Quantity & Actions -->
+            <%
+              let prodColors = [];
+              let prodSizes = [];
+              try { prodColors = typeof product.colors === 'string' ? JSON.parse(product.colors || '[]') : (Array.isArray(product.colors) ? product.colors : []); } catch(e) { prodColors = []; }
+              try { prodSizes = typeof product.sizes === 'string' ? JSON.parse(product.sizes || '[]') : (Array.isArray(product.sizes) ? product.sizes : []); } catch(e) { prodSizes = []; }
+            %>
+            <% if ((product.brand && product.brand.trim()) || prodColors.length > 0 || prodSizes.length > 0) { %>
+                <div style="margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.88rem;">
+                    <% if (product.brand && product.brand.trim()) { %>
+                        <div><strong style="color: #475569;">Brand:</strong> <span style="background: #f1f5f9; padding: 0.15rem 0.65rem; border-radius: 20px; font-weight: 700; color: #0f172a;"><%= product.brand %></span></div>
+                    <% } %>
+                    <% if (prodColors.length > 0) { %>
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+                            <strong style="color: #475569;">Color:</strong>
+                            <% prodColors.forEach(c => { %>
+                                <span style="border: 1px solid #cbd5e1; padding: 0.15rem 0.65rem; border-radius: 20px; font-weight: 600; color: #0f172a; background: #fff;"><%= c %></span>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                    <% if (prodSizes.length > 0) { %>
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem;">
+                            <strong style="color: #475569;">Size:</strong>
+                            <% prodSizes.forEach(sz => { %>
+                                <span style="border: 1px solid #cbd5e1; padding: 0.15rem 0.65rem; border-radius: 8px; font-weight: 700; color: #0f172a; background: #f8fafc;"><%= sz %></span>
+                            <% }); %>
+                        </div>
+                    <% } %>
+                </div>
+            <% } %>
+
             <form action="/cart" method="POST" data-prod-id="<%= product.id %>" data-prod-title="<%= product.title %>" data-prod-price="<%= product.price %>">
                 <input type="hidden" name="productId" value="<%= product.id %>">
 

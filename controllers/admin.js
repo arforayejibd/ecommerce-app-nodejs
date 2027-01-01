@@ -12,6 +12,40 @@ const ProductAttribute = require("../models/product-attribute");
 const Page = require("../models/page");
 const { ensureDefaultPages } = require("../util/default-pages");
 const Sequelize = require('sequelize');
+const sequelize = require("../util/database");
+
+const loadProductAttributeOptions = async () => {
+  try {
+    await ProductAttribute.sync();
+    const allAttrs = await ProductAttribute.findAll({ where: { status: true }, order: [['name', 'ASC']] });
+    const list = allAttrs.map(a => (typeof a.get === 'function' ? a.get({ plain: true }) : a));
+    return {
+      childcategories: list.filter(a => a.type === 'childcategory'),
+      brands: list.filter(a => a.type === 'brand'),
+      colors: list.filter(a => a.type === 'color'),
+      sizes: list.filter(a => a.type === 'size')
+    };
+  } catch (e) {
+    return { childcategories: [], brands: [], colors: [], sizes: [] };
+  }
+};
+
+const parseAttrArray = (raw) => {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.map(v => String(v).trim()).filter(Boolean);
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    if (!trimmed) return [];
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed);
+        return Array.isArray(parsed) ? parsed.map(v => String(v).trim()).filter(Boolean) : [];
+      } catch (e) {}
+    }
+    return [trimmed];
+  }
+  return [];
+};
 
 exports.getLogin = (req, res, next) => {
   if (req.query.reset === '1' && req.session) {
@@ -2298,12 +2332,14 @@ exports.getAddProduct = async (req, res, next) => {
   try {
     const categories = await Category.findAll({ where: { status: true }, order: [['order', 'ASC']] });
     const subcategories = await SubCategory.findAll({ where: { status: true }, order: [['name', 'ASC']] });
+    const attrOpts = await loadProductAttributeOptions();
     res.render("admin/edit-product", {
       pageTitle: "Add Product",
       path: "/admin/add-product",
       editing: false,
       categories: categories || [],
-      subcategories: subcategories || []
+      subcategories: subcategories || [],
+      ...attrOpts
     });
   } catch (err) {
     console.log("Error in getAddProduct:", err);
@@ -2341,6 +2377,7 @@ exports.getEditProduct = async (req, res, next) => {
     }
     const categories = await Category.findAll({ where: { status: true }, order: [['order', 'ASC']] }).catch(() => []);
     const subcategories = await SubCategory.findAll({ where: { status: true }, order: [['name', 'ASC']] }).catch(() => []);
+    const attrOpts = await loadProductAttributeOptions();
 
     const prodObj = product.get ? product.get({ plain: true }) : product;
     let galleryArr = [];
@@ -2359,7 +2396,8 @@ exports.getEditProduct = async (req, res, next) => {
       editing: true,
       product: prodObj,
       categories: categories || [],
-      subcategories: subcategories || []
+      subcategories: subcategories || [],
+      ...attrOpts
     });
   } catch (error) {
     console.log("Error in getEditProduct:", error);
@@ -2410,6 +2448,10 @@ exports.postAddProduct = async (req, res, next) => {
     const purchasePrice = req.body.purchasePrice !== undefined && req.body.purchasePrice !== '' ? parseFloat(req.body.purchasePrice) : 0;
     const category = req.body.category || "General";
     const subCategory = req.body.subcategory || req.body.subCategory || null;
+    const childCategory = req.body.childCategory ? req.body.childCategory.trim() : null;
+    const brand = req.body.brand ? req.body.brand.trim() : null;
+    const colorsStr = JSON.stringify(parseAttrArray(req.body['colors[]'] || req.body.colors));
+    const sizesStr = JSON.stringify(parseAttrArray(req.body['sizes[]'] || req.body.sizes));
     const isHotDeal = req.body.isHotDeal === "true" || req.body.isHotDeal === true || req.body.isHotDeal === "on";
     const isFreeDelivery = req.body.isFreeDelivery === "true" || req.body.isFreeDelivery === true || req.body.isFreeDelivery === "on";
     const deliveryNote = req.body.deliveryNote ? req.body.deliveryNote.trim() : null;
@@ -2437,7 +2479,7 @@ exports.postAddProduct = async (req, res, next) => {
     try {
       if (adminUser && typeof adminUser.createProduct === 'function') {
         createdProduct = await adminUser.createProduct({
-          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
+          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, childCategory, brand, colors: colorsStr, sizes: sizesStr, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
         });
       }
     } catch (e1) {
@@ -2448,7 +2490,7 @@ exports.postAddProduct = async (req, res, next) => {
     if (!createdProduct) {
       try {
         createdProduct = await Product.create({
-          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
+          title, price, oldPrice, stock, purchasePrice, imageUrl, description, category, subCategory, childCategory, brand, colors: colorsStr, sizes: sizesStr, isHotDeal, isFreeDelivery, deliveryNote, images: imagesStr, userId: userIdVal
         });
       } catch (e2) {
         console.log("postAddProduct Attempt 2 failed:", e2.message);
@@ -2528,6 +2570,7 @@ exports.postAddProduct = async (req, res, next) => {
     const SubCategory = require("../models/subcategory");
     const categories = await Category.findAll({ where: { status: true }, order: [['order', 'ASC']] }).catch(() => []);
     const subcategories = await SubCategory.findAll({ where: { status: true }, order: [['name', 'ASC']] }).catch(() => []);
+    const attrOpts = await loadProductAttributeOptions();
     return res.render("admin/edit-product", {
       pageTitle: "Create Product",
       path: "/admin/add-product",
@@ -2551,6 +2594,10 @@ exports.postEditProduct = async (req, res, next) => {
       const cleanTitle = cleanInputText(rawTitle) || product.title;
       const cleanDesc = cleanInputText(rawDesc) || product.description;
       const subCategory = req.body.subcategory || req.body.subCategory || product.subCategory || null;
+      const childCategory = req.body.childCategory !== undefined ? (req.body.childCategory.trim() || null) : product.childCategory;
+      const brand = req.body.brand !== undefined ? (req.body.brand.trim() || null) : product.brand;
+      const colorsStr = JSON.stringify(parseAttrArray(req.body['colors[]'] || req.body.colors));
+      const sizesStr = JSON.stringify(parseAttrArray(req.body['sizes[]'] || req.body.sizes));
       const isFreeDelivery = req.body.isFreeDelivery === "true" || req.body.isFreeDelivery === true || req.body.isFreeDelivery === "on";
       const deliveryNote = req.body.deliveryNote !== undefined ? (req.body.deliveryNote.trim() || null) : product.deliveryNote;
       const stockVal = req.body.stock !== undefined && req.body.stock !== '' ? parseInt(req.body.stock) : (product.stock !== undefined && product.stock !== null ? product.stock : 50);
@@ -2580,6 +2627,10 @@ exports.postEditProduct = async (req, res, next) => {
         purchasePrice: purchasePriceVal,
         category: req.body.category || product.category || "General",
         subCategory: subCategory,
+        childCategory: childCategory,
+        brand: brand,
+        colors: colorsStr,
+        sizes: sizesStr,
         isHotDeal: req.body.isHotDeal === "true" || req.body.isHotDeal === true || req.body.isHotDeal === "on",
         isFreeDelivery: isFreeDelivery,
         deliveryNote: deliveryNote,

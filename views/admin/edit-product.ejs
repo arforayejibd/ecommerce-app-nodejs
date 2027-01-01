@@ -500,12 +500,69 @@
                             </script>
 
                             <div class="form-group" style="margin-top: 1rem;">
+                                <label class="form-label">Child-Category</label>
+                                <select name="childCategory" class="form-control-custom">
+                                    <option value="">Select Childcategory..</option>
+                                    <% if (typeof childcategories !== 'undefined' && childcategories) { %>
+                                        <% childcategories.forEach(cc => { %>
+                                            <option value="<%= cc.name %>" <%= editing && product.childCategory === cc.name ? 'selected' : '' %>><%= cc.name %></option>
+                                        <% }); %>
+                                    <% } %>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 1rem;">
                                 <label class="form-label">Brand</label>
                                 <select name="brand" class="form-control-custom">
                                     <option value="">Select Brand..</option>
-                                    <option value="One Commerce Signature">One Commerce Signature</option>
-                                    <option value="Shaonobazar">Shaonobazar</option>
+                                    <% if (typeof brands !== 'undefined' && brands) { %>
+                                        <% brands.forEach(b => { %>
+                                            <option value="<%= b.name %>" <%= editing && product.brand === b.name ? 'selected' : '' %>><%= b.name %></option>
+                                        <% }); %>
+                                    <% } %>
                                 </select>
+                            </div>
+
+                            <%
+                              let selectedColors = [];
+                              let selectedSizes = [];
+                              if (editing && product) {
+                                try { selectedColors = typeof product.colors === 'string' ? JSON.parse(product.colors || '[]') : (Array.isArray(product.colors) ? product.colors : []); } catch(e) { selectedColors = []; }
+                                try { selectedSizes = typeof product.sizes === 'string' ? JSON.parse(product.sizes || '[]') : (Array.isArray(product.sizes) ? product.sizes : []); } catch(e) { selectedSizes = []; }
+                              }
+                            %>
+
+                            <div class="form-group" style="margin-top: 1rem;">
+                                <label class="form-label">Colors</label>
+                                <% if (typeof colors !== 'undefined' && colors && colors.length > 0) { %>
+                                    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                                        <% colors.forEach(c => { %>
+                                            <label style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 0.8rem; cursor: pointer;">
+                                                <input type="checkbox" name="colors[]" value="<%= c.name %>" <%= selectedColors.includes(c.name) ? 'checked' : '' %>>
+                                                <span style="width: 12px; height: 12px; border-radius: 50%; background: <%= c.code || '#000000' %>; border: 1px solid rgba(0,0,0,0.2);"></span>
+                                                <span><%= c.name %></span>
+                                            </label>
+                                        <% }); %>
+                                    </div>
+                                <% } else { %>
+                                    <small style="color: #64748b;">No colors added yet (<a href="/admin/color/manage">Add Colors</a>)</small>
+                                <% } %>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 1rem;">
+                                <label class="form-label">Sizes</label>
+                                <% if (typeof sizes !== 'undefined' && sizes && sizes.length > 0) { %>
+                                    <div style="display: flex; flex-wrap: wrap; gap: 0.45rem;">
+                                        <% sizes.forEach(sz => { %>
+                                            <label style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 0.8rem; cursor: pointer;">
+                                                <input type="checkbox" name="sizes[]" value="<%= sz.name %>" <%= selectedSizes.includes(sz.name) ? 'checked' : '' %>>
+                                                <span><%= sz.name %><%= sz.code ? ' (' + sz.code + ')' : '' %></span>
+                                            </label>
+                                        <% }); %>
+                                    </div>
+                                <% } else { %>
+                                    <small style="color: #64748b;">No sizes added yet (<a href="/admin/size/manage">Add Sizes</a>)</small>
+                                <% } %>
                             </div>
                         </div>
 

@@ -61,6 +61,22 @@ const Product = sequelize.define("product", {
     type: Sequelize.STRING(500),
     allowNull: true,
   },
+  childCategory: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
+  brand: {
+    type: Sequelize.STRING,
+    allowNull: true,
+  },
+  colors: {
+    type: Sequelize.TEXT,
+    allowNull: true,
+  },
+  sizes: {
+    type: Sequelize.TEXT,
+    allowNull: true,
+  },
 });
 
 module.exports = Product;
